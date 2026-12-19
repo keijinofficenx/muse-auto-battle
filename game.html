@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Museオートバトル v275「月あかり杯・最後の一席」</title>
+<script>
+/* ゲームのバージョン表記(2026-12-12追加)。画面右上のバッジに表示する。
+   【更新時の約束】このゲームを編集して新しい版を出すたびに、ここを
+   artifactの版番号と一致させて+1すること(例: 次の更新では"v189")。
+   表記はこの1か所だけを変えれば追従する。v134の次の版としてv135から開始 */
+window.GAME_VERSION="v275";
+</script>
+<script>
+/* 起動中表示(v157): 単一HTMLではシート/BGMのdata URLが大きく、
+   body到達まで白紙・タイトルが見えてもUI初期化までボタン無反応に
+   なる。data URL群を含む後続スクリプトより前に小さな表示を出し、
+   初期化完了(window.__uiReady)で外す。初期化前に押されたタップは
+   覚えておき、初期化後に1回だけ効かせる(無反応にしない) */
+window.__bootAt=Date.now(); window.__uiReady=false; window.__bootTapId=null;
+(function(){
+  var el=document.createElement("div");
+  el.id="boot-loading"; el.setAttribute("role","status");
+  el.style.cssText="position:fixed;top:10px;left:50%;transform:translateX(-50%);"
+    +"z-index:9999;background:#0a1a3d;border:3px solid #3a55a0;border-radius:0;box-shadow:4px 4px 0 #000;"
+    +"padding:8px 16px;font:700 13.5px/1.5 DotGothic16,monospace;color:#c7d4f5;"
+    +"pointer-events:none;max-width:92vw;text-align:center";
+  el.textContent="読み込み中… 0秒（まだ失敗じゃないよ）";
+  (document.documentElement||document).appendChild(el);
+  window.__bootTimer=setInterval(function(){
+    var sec=Math.floor((Date.now()-window.__bootAt)/1000);
+    el.textContent="読み込み中… "+sec+"秒（まだ失敗じゃないよ。"
+      +(window.__bootTapId?"タップは受け付けたよ、準備できたら効くよ"
+        :"ボタンは押してOK、準備できたら効くよ")+"）"
+      +(sec>=30?"。長く止まる時はページを再読込してね":"");
+  },250);
+  document.addEventListener("click",function(e){
+    if(window.__uiReady||window.__bootTapId) return;
+    var t=e.target;
+    var b=t&&t.closest?t.closest("button,#cv"):null;
+    if(b&&b.id&&!b.disabled) window.__bootTapId=b.id;
+  },true);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- フォントCSSで最初の描画を止めない。届いたら差し替える -->
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet"></noscript>
+<script>
+/* 高速化(2026-12-12): HTML全体の読み込み完了を待たず、主人公と
+   保存済みの相手・写し身サポートのシート取得をheadで開始し、
+   HTMLと並行して進める。fetchで進捗と最終受信時刻を記録し、
+   本体側のloadSheetが結果を引き取る。停滞(7秒無受信)の
+   打ち切りと自動再試行は本体側で行う。 */
+window.__sheetFetch=function(url,priority,reload,expected){
+  /* expected=シートの実バイト数。配信側がcontent-lengthを返さない
+     環境でも進捗率(%)を必ず出せるよう、既知サイズを分母にする */
+  var st={url:url,loaded:0,total:expected||0,lastAt:Date.now(),done:false,
+    error:null,blobUrl:null,controller:null,promise:null};
+  /* v157: data URL(単一HTML書き出し)はfetch/blobを経由せず、
+     本体側が直接img.srcへ入れる。ここでは取得を開始しない */
+  if(typeof url==="string"&&url.indexOf("data:")===0){
+    st.done=true; st.loaded=st.total; st.blobUrl=url;
+    st.promise=Promise.resolve(url); return st;
+  }
+  try{
+    st.controller=(typeof AbortController!=="undefined")?new AbortController():null;
+    var opt={cache:reload?"reload":"default"};
+    if(priority) opt.priority=priority;
+    if(st.controller) opt.signal=st.controller.signal;
+    var first;
+    try{ first=fetch(url,opt); }
+    catch(e1){ /* priority未対応のWebView等では外して取り直す */
+      delete opt.priority; first=fetch(url,opt);
+    }
+    st.promise=first.then(function(res){
+      if(!res.ok) throw new Error("http "+res.status);
+      if(!st.total)
+        st.total=parseInt(res.headers.get("content-length")||"0",10)||0;
+      if(!res.body||!res.body.getReader) return res.blob();
+      var reader=res.body.getReader(), chunks=[];
+      function step(){ return reader.read().then(function(r){
+        if(r.done) return new Blob(chunks,{type:"image/webp"});
+        chunks.push(r.value); st.loaded+=r.value.length; st.lastAt=Date.now();
+        return step();
+      }); }
+      return step();
+    }).then(function(blob){
+      st.done=true; if(st.total) st.loaded=st.total;
+      st.blobUrl=URL.createObjectURL(blob); return st.blobUrl;
+    }).catch(function(err){ st.done=true; st.error=err; throw err; });
+  }catch(e){ st.done=true; st.error=e; st.promise=Promise.reject(e); }
+  return st;
+};
+window.__earlySheets={};
+(function(){
+  /* シートはA(ホーム用コマだけ・全体の約1/6)とB(試合用コマ)に分割。
+     Aが届けばキャラが表示され、Bは後ろで読み込む。コマ位置は元の
+     104コマシートと同じなので、A+Bで従来とピクセル完全一致する。
+     [AのURL, Aの実バイト数, BのURL, Bの実バイト数]。シートを
+     差し替えたらバイト数も更新すること(進捗率の分母になる) */
+  var MAP={terushian:["assets/ss-terushian-v19-fix-opt-a.webp",19820,
+      "assets/ss-terushian-v19-fix-opt-b.webp",96326],
+    pikuta:["assets/ss-pikuta-v26-fix-a.webp",44432,
+      "assets/ss-pikuta-v26-fix-b.webp",254628],
+    babita:["assets/ss-babita-commander-a.webp",49280,
+      "assets/ss-babita-commander-b.webp",286386],
+    telshaan:["assets/ss-telshaan-v24-fix2-opt-a.webp",67428,
+      "assets/ss-telshaan-v24-fix2-opt-b.webp",450344],
+    telshaanWeapon:["assets/ss-telshaan-v24-weapon-fix2-opt-a.webp",75446,
+      "assets/ss-telshaan-v24-weapon-fix2-opt-b.webp",373750],
+    terukoV21:["assets/ss-teruko-v21-2d-style-opt-a.webp",52256,
+      "assets/ss-teruko-v21-2d-style-opt-b.webp",305904],
+    terubird:["assets/ss-terubird-v18-facefix2-opt-a.webp",41708,
+      "assets/ss-terubird-v18-facefix2-opt-b.webp",197114],
+    "terushian-ex":["assets/ss-terushian-ex-a.webp",23238,
+      "assets/ss-terushian-ex-b.webp",116986],
+    terushiemperor:["assets/ss-terushiemperor-a.webp",152160,
+      "assets/ss-terushiemperor-b.webp",844714]};
+  /* v155軽量化: シートURLの正はこのMAPだけ。本体(MAIN_ROSTER)は
+     window.__sheetMapを参照し、単一HTML書き出しでシートのdata URLが
+     二重に入らないようにする */
+  window.__sheetMap=MAP;
+  window.__sheetSizes={}; window.__sheetPartSizes={};
+  Object.keys(MAP).forEach(function(id){
+    window.__sheetSizes[id]=MAP[id][1]+MAP[id][3];
+    window.__sheetPartSizes[id]={a:MAP[id][1],b:MAP[id][3]};
+  });
+  var ids=["terushian"], hero="terushian", opp="terukoV21", sup=null, foeSup=null;
+  var weapon=false, blueprintChar=null;
+  try{
+    var raw=localStorage.getItem("muse-autobattle-save-v1");
+    var parsed=raw?JSON.parse(raw):null;
+    var save=parsed?(parsed.data||parsed):null;
+    if(save){
+      weapon=!!save.telshaanWeapon;
+      if(MAP[save.player]) hero=save.player;
+      if(MAP[save.opponent]) opp=save.opponent;
+      if(save.blueprintSupport&&MAP[save.blueprintSupport.char])
+        blueprintChar=save.blueprintSupport.char;
+      if(MAP[save.supportChoice]) sup=save.supportChoice;
+      if(sup==="telshaan"&&weapon) sup="telshaanWeapon";
+      if(blueprintChar) sup=blueprintChar; /* 設計図の写し身が優先 */
+      /* 相手サポート: 選択があればそれ、なければ自動選択先
+         (enemySupportSnapshotと同じ規則: 相手の次から、相手本人・
+         自分のサポート・主人公と重ならない最初のキャラ)も先読みする */
+      if(MAP[save.enemySupportChoice]) foeSup=save.enemySupportChoice;
+      if(foeSup==="telshaan"&&weapon) foeSup="telshaanWeapon";
+      var fam=function(id){ return id==="telshaanWeapon"?"telshaan":id; };
+      if(!foeSup||fam(foeSup)===fam(opp)||fam(foeSup)===fam(sup)
+         ||fam(foeSup)===fam(hero)){
+        var ORDER=["terushian","terushian-ex","pikuta","babita",
+          "telshaan","terukoV21","terubird","terushiemperor"];
+        var start=ORDER.indexOf(fam(opp)); foeSup=null;
+        for(var i=1;i<=ORDER.length;i++){
+          var cand=ORDER[(start+i)%ORDER.length];
+          if(cand!==fam(opp)&&cand!==fam(sup)&&cand!==fam(hero)){
+            foeSup=(cand==="telshaan"&&weapon)?"telshaanWeapon":cand;
+            break;
+          }
+        }
+      }
+    }
+  }catch(e){}
+  if(!foeSup) foeSup="terubird"; /* 保存なし時の既定(テルバード) */
+  ids=[hero];
+  [opp,sup,foeSup].forEach(function(id){
+    if(id&&ids.indexOf(id)<0) ids.push(id);
+  });
+  /* v157 Aシート優先: 試合開始に必要なのは全員のAだけ。headでは
+     Aだけを高優先で取り、B(試合用・大きい)は本体側がA完了後に
+     低優先で取る。BがAの帯域を取り合わないようにする */
+  ids.forEach(function(id){
+    if(MAP[id][0].indexOf("data:")===0) return; /* 直接img.src経路 */
+    window.__earlySheets[id+":a"]=
+      window.__sheetFetch(MAP[id][0],"high",false,MAP[id][1]);
+  });
+})();
+/* v157: 戦闘BGMのhead先読みは廃止した。重い回線ではBGM取得が
+   Aシートの帯域を取り合い「始まらない」原因になるため、音声取得は
+   全員のAシート完了(開始可能)まで遅らせる(本体側AudioSysが
+   保留してA完了後に取る)。URLの正はここだけ(v155) */
+window.__battleBgmUrl="assets/bgm-battle-180.mp3";
+window.__earlyBattleBgm=null;
+</script>
+<!-- 本体CSS/JSはassetsへ分けて並行ダウンロードする。
+     編集先(可読版): archive-v275-src/ の *-v275.js・css。配信はminify版。
+     story/minigame/p2pは遅延読込。battle-v275.js・battle-ui-v275.js・
+     battle-v269.css / story-skills-v266.js / tempo-v267.js /
+     story-skills-v275.js / tempo-v275.js。P2Pは機能フラグ既定OFF。
+     旧版ファイルはarchive-v274/へ別保管(削除ではない)。
+     形式の詳しい説明はassets/notes-format.htmlへ移し開いた時だけ読む。
+     
+     ファイル名に版数を入れるのは旧JS/CSSのキャッシュ対策。
+     本体JSのscriptタグはbody末尾に置くこと(DOM構築後に実行) -->
+<link rel="stylesheet" href="assets/game-v275.css">
+<link rel="stylesheet" href="assets/battle-v275.css">
+<!-- v275軽量化: story/minigame/p2pのCSS・JSはそのモード入口で
+     遅延読込する(下の__loadLazy)。初期表示では読まない -->
+</head>
+<body data-screen="scr-title">
+<div class="wrap">
+  <!-- バージョン表記: 開いてすぐ分かるよう試合画面のすぐ上・右側に出す。
+       版番号の実体はheadのwindow.GAME_VERSION(更新のたびに+1する) -->
+  <!-- 共通シェル(v159): 現在の画面名・進行ステップ・版表記を
+       ゲーム画面のすぐ上で常時確認できる。画面名はshow()が更新する -->
+  <div class="shell-bar" id="shell-bar">
+    <span class="shell-screen" id="shell-screen" role="status" aria-live="polite">タイトル</span>
+    <ol class="shell-steps" id="shell-steps" aria-label="進行ステップ">
+      <li data-step="0">メニュー</li><li data-step="1">モード</li>
+      <li data-step="2">対戦</li><li data-step="3">作戦</li>
+      <li data-step="4">試合</li><li data-step="5">結果</li>
+    </ol>
+    <span id="game-version" aria-label="ゲームのバージョン">v275</span>
+    <button class="ghost" id="btn-test-restart" aria-label="ゲームを再起動する（テスト版専用）。保存データは消えません">↻</button>
+  </div>
+  <script>
+  (function(){var el=document.getElementById("game-version");
+    if(el&&window.GAME_VERSION)el.textContent=window.GAME_VERSION;})();
+  </script>
+  <!-- ゲーム画面(HPバー・夜空ステージ・リング+常駐セリフボックス)。
+       v160: メニュー/対戦モード/作戦・準備完了/結果の主要UIは、この
+       枠の中のオーバーレイに遷移表示する(一度に全部出さない)。
+       試合中はオーバーレイを引っ込めて試合表示を大きく見せる。
+       詳しい情報・設定は枠の下のパネルに残す -->
+  <div class="stage"><canvas id="cv" width="768" height="856" tabindex="0" role="img" aria-describedby="cv-help" aria-label="テルシアンと相手のドット絵オートバトル画面。作戦を託して見守る試合が表示されます"></canvas><!-- v200 コントローラーデッキ: 上に細長いサポート/キョウメイの
+       ショルダーバー、その下に今だ!/必殺!/守れ!、最下段に命令技A/B。
+       サポートもキョウメイもラウンド中1回、押した時だけ発動する --><div class="pad-deck" id="pad-deck" role="group" aria-label="試合中の操作コントローラー">
+      <div class="support-row" id="support-row" role="group" aria-label="サポート技またはキョウメイ（ラウンド中1回）">
+        <button class="support-btn" id="btn-partner-0" aria-label="サポート技を出す。ラウンド中1回、押した時に発動する">サポート<small>残り1回</small></button>
+        <button class="support-btn hidden" id="btn-partner-1" aria-label="2Pのサポート技を出す。ラウンド中1回、押した時に発動する">2P サポート<small>残り1回</small></button>
+      </div><div class="cheer-row" id="cheer-row" role="group" aria-label="命令3ボタン：いまだ、崩せ、守れ（ゲーム画面内）">
+        <button class="cheer-btn cheer-strike" id="btn-cheer-strike-0" aria-label="今だと応援する。相手の強攻撃が白く光る瞬間に近距離で押すとパリィもできる">今だ！<small>残り2回</small></button>
+        <button class="cheer-btn cheer-special" id="btn-special-0" aria-label="必殺を撃つ。ゲージ満タンで押せる">必殺！<small>あと100%</small></button>
+        <button class="cheer-btn cheer-guard" id="btn-cheer-guard-0" aria-label="守れと応援する。ガード構えになり、着弾直前に押すとジャストガードで相手に大きい隙ができる">守れ！<small>残り2回</small></button>
+        <button class="cheer-btn cheer-strike hidden" id="btn-cheer-strike-1" aria-label="2Pの今だ応援。相手の強攻撃が白く光る瞬間に近距離で押すとパリィもできる">2P 今だ！<small>残り2回</small></button>
+        <button class="cheer-btn cheer-special hidden" id="btn-special-1" aria-label="2Pの必殺を撃つ。ゲージ満タンで押せる">2P 必殺！<small>あと100%</small></button>
+        <button class="cheer-btn cheer-guard hidden" id="btn-cheer-guard-1" aria-label="2Pの守れ応援。ガード構えになり、着弾直前に押すとジャストガードで相手に大きい隙ができる">2P 守れ！<small>残り2回</small></button>
+      </div><!-- v185 命令技: 応援の下段。相手スタン中は金色に光って強攻撃表示、パリィ可能な瞬間（白く光る間＋近距離）は命令技と「今だ！」の両方が光る --><div class="cmdmove-row" id="cmdmove-row" role="group" aria-label="命令技2個（ゲーム画面内）">
+        <div class="cmdmove-status-row">
+          <p class="cmdmove-status" id="cmdmove-status" role="status" aria-live="polite"></p>
+          <button class="cheer-btn strong-btn" id="btn-strong-0" aria-label="強攻撃ボタン。相手スタン中は強攻撃、スタン直前0.3秒に押すと先行入力で予約できる">強攻撃<small>直前で予約</small></button>
+          <button class="cheer-btn strong-btn hidden" id="btn-strong-1" aria-label="2Pの強攻撃ボタン。相手スタン中は強攻撃、スタン直前0.3秒に押すと先行入力で予約できる">2P 強攻撃<small>直前で予約</small></button>
+        </div>
+        <button class="cheer-btn cmdmove-btn" id="btn-cmdmove-0-0" aria-label="命令技1を指示する">ロケット<small>残り3回</small></button>
+        <button class="cheer-btn cmdmove-btn" id="btn-cmdmove-0-1" aria-label="命令技2を指示する">バリア<small>残り4回</small></button>
+        <button class="cheer-btn cmdmove-btn hidden" id="btn-cmdmove-1-0" aria-label="2Pの命令技1を指示する">2P ロケット</button>
+        <button class="cheer-btn cmdmove-btn hidden" id="btn-cmdmove-1-1" aria-label="2Pの命令技2を指示する">2P バリア</button>
+      </div><div class="rogue-item-row hidden" id="rogue-item-row" role="group" aria-label="ローグライクの消耗アイテム。押して使う"></div></div><div class="cmd-debug hidden" id="cmd-debug" role="region" aria-label="命令技の判定デバッグ">
+        <div class="cmd-debug-head"><b>判定デバッグ（v232）</b>
+        <button class="small ghost" id="btn-cmd-debug-close" aria-label="判定デバッグを閉じる">閉じる</button></div>
+        <pre id="cmd-debug-body">まだ記録がないよ</pre>
+      </div><div id="request-banner" class="request-banner hidden" role="status" aria-live="polite"></div><div class="stage-overlay hidden" id="stage-overlay" role="group" aria-label="ゲーム画面内の操作"></div><div class="screen-wipe" id="screen-wipe" aria-hidden="true"></div><div class="title-story-row" id="title-story-row"><button class="gold" id="btn-story-meet">🌙 迎えにいく<small>第1部・席を空けて待つ</small></button><button class="primary" id="btn-story-challenge">☾ ふたりで挑む<small>第2部・全20R「最後の一席」</small></button><button class="ghost hidden" id="btn-story-restart">↺ 始めから<small>第1夜からやり直す</small></button><button id="btn-story-free">⚔ フリーマッチ<small>すぐ対戦</small></button><button id="btn-title-menu" aria-label="タイトル画面からメニュー画面へ進む">☰ メニュー<small>モードを選ぶ</small></button></div></div>
+  <p class="sr-only" id="cv-help">試合画面です。VS・カウント・決着の場面では、EnterキーかSpaceキーで次へ進めます。Escキーで一時停止と再開ができます。</p>
+  <div class="sr-only" id="sr-live" role="status" aria-live="polite" aria-atomic="true"></div>
+  <!-- 友人戦バナー(v142): 友人戦の設定・試合・結果の間ずっと出し、
+       「今は友人戦だ」と一目で分かるようにする。通常画面では隠す -->
+  <div class="friend-banner hidden" id="friend-banner" role="status" aria-live="polite"></div>
+  <div class="sheet-gate hidden" id="sheet-gate">
+    <p id="sheet-gate-msg"></p>
+    <button class="gold small hidden" id="btn-sheet-reload">画像を再読込</button>
+    <button class="ghost small hidden" id="btn-sheet-cancel">開始を中止</button>
+    <div class="sheet-progress" id="sheet-progress" role="progressbar"
+      aria-label="キャラ画像の読み込み進捗" aria-valuemin="0"
+      aria-valuemax="100" aria-valuenow="0"><i id="sheet-progress-fill"></i></div>
+  </div>
+
+  <!-- タイトル画面(v148): ゲーム画面の入口。ここからメニューへ進む -->
+  <section id="scr-title" class="panel title-panel">
+    <h1 id="title-heading" tabindex="-1">☾ Museオートバトル</h1>
+    <p class="lead">作戦を託して、見守るバトル。</p>
+    <button class="primary big title-start" id="btn-title-start" aria-label="タイトル画面からメニュー画面へ進む">▶ はじめる</button>
+    <p class="load-mirror hidden" role="status" aria-live="polite"></p>
+    <p class="first-guide" style="text-align:center">音は最初のタップから鳴るよ。</p>
+  </section>
+
+  <!-- メニュー画面(v148) -->
+  <section id="scr-menu" class="panel hidden">
+    <h2 id="menu-title" tabindex="-1">メニュー</h2>
+    <div class="menu-summary" id="menu-summary" role="group" aria-label="今日の状態。ランク残り、疲労、戦績、主人公の愛着"></div>
+    <div class="menu-list" role="group" aria-label="メニュー項目">
+      <button class="primary big menu-item" id="btn-menu-free" aria-label="フリーマッチ。作戦を選んで対戦する">▶ フリーマッチ<small>無制限</small></button>
+      <button class="gold menu-item" id="btn-menu-meet">🌙 迎えにいく<small>月あかり杯・第1部。席を空けて待つ練習</small></button>
+      <button class="gold menu-item hidden" id="btn-menu-restart">↺ ストーリーを始めから<small>第1夜からやり直す（確認あり）</small></button>
+      <button class="gold menu-item" id="btn-menu-challenge">☾ ふたりで挑む<small>月あかり杯「最後の一席」・全20Rの育成ストーリー</small></button>
+      <button class="gold menu-item" id="btn-menu-friend" aria-label="友人戦を開く。1Pと2Pが交代で作戦を決め、両者の準備完了で始まる">友人戦<small>画面共有・1P/2P交代で作戦決め→両者準備完了で開始</small></button>
+      <label class="file-pick gold menu-item menu-loadchar" id="btn-menu-loadchar"><span>自キャラを読み込む<small>画像入りJSON・ZIPもOK</small></span><input type="file" id="menu-charfile-input" multiple accept=".json,.png,.webp,.jpg,.jpeg,.gif,.zip,application/json,image/*,application/zip" aria-label="メニューから自キャラのファイルを読み込む。画像入りJSONやcharacter.json入りのZIPは1ファイル、画像なしJSONはcharacter.pngと一緒に選ぶ"></label>
+      <button class="gold menu-item" id="btn-menu-cup" aria-label="月あかり杯を開く。3連勝で優勝のトーナメント。体力は持ち越し、勝つたび強化カード3択、決勝は観客予想50%未満の下剋上ボス戦">月あかり杯<small>NEW・3連勝トーナメント・体力持ち越し</small></button>
+      <button class="gold menu-item" id="btn-menu-request" aria-label="観客リクエスト戦を開く。観客のリクエスト3つを8秒以内にかなえてスコアとランクを狙う">観客リクエスト戦<small>NEW・リクエスト3つをかなえる</small></button>
+      <button class="gold menu-item" id="btn-menu-prophecy" aria-label="月よみ予言戦を開く。試合前に勝ち方の予言カードを1枚選んで、その通りに勝つと的中で高得点">月よみ予言戦<small>NEW・勝ち方を予言して的中を狙う</small></button>
+      <button class="gold menu-item" id="btn-menu-minigame" aria-label="ミニゲーム月あかりミニバトルを開く。作戦を選んで30秒の短い試合、今だ・守れ・必殺で介入する。本編の戦績や進行には影響しない">ミニゲーム<small>NEW・月あかりミニバトル・30秒の短い試合</small></button>
+      <button class="menu-item" id="btn-menu-battle" aria-label="対戦モードを開く。ランクマッチなどから選べる">対戦モード<small>ランクなど</small></button>
+      <button class="menu-item" id="btn-menu-hometime" aria-label="おうち時間を開く。主人公をなでたり遊んだり休んだりして、思い出帳を見られる">おうち時間<small>なでる／遊ぶ／休む・思い出帳</small></button>
+      <button class="menu-item" id="btn-menu-rogue" aria-label="ローグライクを開く。月あかりの塔10階を登る。最初と各階クリアで強化3択、分岐で道を選び、アイテムも使える。5階の門番と10階の主はテルシ・エンペラー（巨大ボス、大技はパリィで止める）、初級・中級・上級とエンディングあり。中断して続きから再開できる">ローグライク<small>月あかりの塔・分岐・巨大ボス</small></button>
+      <button class="menu-item" id="btn-menu-shop" aria-label="ショップを開く。コインで命令技と基本キャラと武器、ふりわけの種を解放できる">ショップ<small>命令技／基本キャラ／武器・ふりわけの種</small></button>
+      <button class="menu-item" id="btn-menu-score" aria-label="雑魚スコアアタックを開く。無限に湧く雑魚を倒してスコアを伸ばし、5体ごとにボスが出る">雑魚スコアアタック<small>無限湧き・5体ごとにボス・スコア勝負</small></button>
+      <button class="menu-item" id="btn-menu-status" aria-label="ステータス確認モードを開く。登場キャラの能力値と技を見られる">ステータス確認<small>能力値・技・武器を見る</small></button>
+      <button class="menu-item" id="btn-menu-workshop" aria-label="キャラシート工房を開く。キョウメイシートとサポートシートの発行、キャラセーブ、装備、アップデート用シートの書き出し">キャラシート工房<small>ゲーム画面の中で発行／セーブ／装備</small></button>
+      <button class="menu-item" id="btn-menu-ura" aria-label="裏モードを開く。キャラクター選択、サポート選択、キャラクターファイル読み込み、音と動きの設定">裏モード（キャラ選択・設定）<small>主人公・相手・サポートの選択／ファイル読み込み／音・動き</small></button>
+      <button class="ghost menu-item" id="btn-menu-title" aria-label="タイトル画面に戻る">タイトルへ戻る</button>
+    </div>
+    <div class="status menu-load-status hidden" id="menu-load-status" role="status" aria-live="polite"></div>
+    <p class="load-mirror hidden" role="status" aria-live="polite"></p>
+  </section>
+
+
+  <!-- ミニゲーム(v236): 試作157「月あかりミニバトル」を移植。
+       本編戦闘は置き換えず、これは別枠のミニゲーム。操作はこの枠内で完結 -->
+  <section id="scr-minigame" class="panel hidden" aria-label="ミニゲーム 月あかりミニバトル">
+    <h2 id="minigame-title" tabindex="-1" class="sr-only">ミニゲーム 月あかりミニバトル</h2>
+    <div id="mg-app" data-screen="strategy">
+      <div id="mg-topbar">
+        <button class="iconbtn" id="mg-btn-menu" style="width:auto;padding:0 10px;font-size:14px" aria-label="ミニゲームを閉じてメニューへ戻る">◀ メニュー</button>
+        <span id="mg-ver">月あかりミニバトル</span>
+        <span class="sp"><img id="mg-top-strat" src="assets/mini-icon-attack.png" alt="" hidden></span>
+        <button class="iconbtn" id="mg-btn-pause" hidden aria-label="一時停止"></button><span id="mg-pause-slot" aria-hidden="true"></span><span id="mg-streak" aria-label="試合情報"></span>
+        <button class="iconbtn" id="mg-btn-sound" aria-label="音のオン・オフ" aria-pressed="true"></button>
+      </div>
+
+      <!-- 1: 作戦選択 -->
+      <section class="screen on" id="mg-scr-strategy">
+        <div id="mg-vs">
+          <div class="fighter-card">
+            <img id="mg-vs-p-img" src="assets/mini-terushian-attack.png" alt="テルシアン">
+            <div class="nm">テルシアン</div>
+          </div>
+          <div id="mg-vsmark">VS</div>
+          <div class="fighter-card">
+            <img class="flip" src="assets/mini-teruko-attack.png" alt="照子">
+            <div class="nm">照子</div>
+          </div>
+        </div>
+        <!-- セリフ: 共通1つ・常表示。ゲーム画面のすぐ下（画面ごとに位置を移す） -->
+        <div id="mg-dialogue" aria-live="polite">
+          <img id="mg-dlg-face" src="assets/mini-terushian-face.png" alt="">
+          <div><div id="mg-dlg-name">テルシアン</div><div id="mg-dlg-text">作戦を決めたら出発！</div></div>
+        </div>
+        <div id="mg-strat-grid" role="radiogroup" aria-label="作戦"></div>
+      </section>
+
+      <!-- 2: 試合 -->
+      <section class="screen" id="mg-scr-battle">
+        <div id="mg-arena">
+          <div class="fighter" id="mg-f-p"><span class="shadow"></span><span class="bang">!</span><span class="windbar"><i id="mg-wind-p"></i></span><div class="body"><img alt="テルシアン"></div></div>
+          <div class="fighter" id="mg-f-e"><span class="shadow"></span><span class="bang">!</span><span class="windbar"><i id="mg-wind-e"></i></span><div class="body"><img alt="照子"></div></div>
+          <span class="twinkle" style="left:12%;top:14%" aria-hidden="true"></span>
+          <span class="twinkle b" style="left:34%;top:8%;animation-delay:.5s" aria-hidden="true"></span>
+          <span class="twinkle" style="left:56%;top:18%;animation-delay:.9s" aria-hidden="true"></span>
+          <span class="twinkle b" style="left:70%;top:7%;animation-delay:.3s" aria-hidden="true"></span>
+          <span class="twinkle" style="left:88%;top:30%;animation-delay:1.2s" aria-hidden="true"></span>
+          <span class="twinkle b" style="left:22%;top:30%;animation-delay:.7s" aria-hidden="true"></span>
+          <span class="twinkle" style="left:44%;top:36%;animation-delay:1.05s" aria-hidden="true"></span>
+          <span class="twinkle b" style="left:78%;top:42%;animation-delay:.15s" aria-hidden="true"></span>
+          <div id="mg-range-line" aria-hidden="true"></div>
+          <div id="mg-arena-flash" aria-hidden="true"></div>
+          <div id="mg-combo"></div>
+          <div id="mg-callout"></div>
+          <div id="mg-pause-veil">一時停止中</div>
+        </div>
+        <!-- 情報は敵も自身もここ1枚に。セリフはアリーナ直下（この上）に挿入される -->
+        <div id="mg-status-panel">
+          <div class="stat-top">
+          <span id="mg-timer">30</span>
+          <div class="stat-row enemy">
+            <span class="nm" id="mg-enemy-nm">照子</span>
+            <div class="enemy-bars">
+              <div class="bar"><i class="ghost" id="mg-hpg-e"></i><i id="mg-hp-e"></i></div>
+              <div class="bar gauge" id="mg-gaugebox-e"><i id="mg-gauge-e"></i></div>
+            </div>
+            <div class="hp-big" id="mg-hpbig-e"><b id="mg-hpnum-e">330</b></div>
+            <i id="mg-wind-panel"></i>
+          </div>
+          </div>
+          <div class="stat-row self">
+            <div class="stat-main">
+              <div class="stat-head">
+                <span class="nm">テルシアン</span>
+                <span class="state" id="mg-player-state">構え</span>
+              </div>
+              <div class="bar"><i class="ghost" id="mg-hpg-p"></i><i id="mg-hp-p"></i></div>
+              <div class="gauge-row">
+                <img class="gauge-ic" src="assets/mini-icon-special.png" alt="">
+                <div class="bar gauge" id="mg-gaugebox-p"><i id="mg-gauge-p"></i></div>
+              </div>
+            </div>
+            <div class="hp-big" id="mg-hpbig-p"><b id="mg-hpnum-p">300</b><small>/ 300</small></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3: 結果 -->
+      <section class="screen" id="mg-scr-result">
+        <p class="verdict" id="mg-verdict">勝ち！</p>
+        <img class="winner" id="mg-winner-img" alt="">
+        <p id="mg-highlight"></p>
+        <div id="mg-stats"></div>
+      </section>
+
+      <!-- 命令ボタン（下部・親指ゾーン） -->
+      <div id="mg-controls">
+        <button class="bigbtn" id="mg-btn-start"><img id="mg-start-icon" src="assets/mini-icon-attack.png" alt=""><span id="mg-start-label">攻め重視で対戦 ▶</span></button>
+        <div id="mg-battle-btns" hidden>
+          <button class="act" id="mg-btn-now" aria-label="今だ！反撃" aria-keyshortcuts="1"><span class="fill" id="mg-cd-now-fill"></span><img class="aic" src="assets/mini-icon-attack.png" alt=""><span class="act-label">今だ！</span><span class="btn-pips" aria-hidden="true"><i></i><i></i><i></i></span></button>
+          <button class="act" id="mg-btn-guard" aria-label="守れ！ガード" aria-keyshortcuts="2"><span class="fill" id="mg-cd-guard-fill"></span><img class="aic" src="assets/mini-icon-guard.png" alt=""><span class="act-label">守れ！</span><span class="btn-pips" aria-hidden="true"><i></i><i></i><i></i></span></button>
+          <button class="act" id="mg-btn-special" aria-label="必殺（溜め中）" aria-keyshortcuts="3"><span class="fill" id="mg-special-fill"></span><img class="aic" src="assets/mini-icon-special.png" alt=""><span class="act-label" id="mg-special-label">必殺</span><small id="mg-special-pct">0%</small></button>
+        </div>
+        <div id="mg-result-btns" hidden>
+          <button class="bigbtn" id="mg-btn-rematch" style="font-size:29px"><img src="assets/mini-icon-attack.png" alt="" style="width:34px;height:34px">もう一戦</button>
+          <button class="subbtn" id="mg-btn-back">作戦を変える</button>
+        </div>
+      </div>
+      <div id="mg-bottom-spacer" aria-hidden="true"></div>
+
+    </div>
+  </section>
+
+  <!-- キャラシート工房(v172): 操作はゲーム画面の枠内オーバーレイで完結する。
+       このパネルは実要素(ボタン・ファイル入力・状態表示)の置き場で、
+       枠内表示の間は同じ要素が枠内へ移り、閉じるとここへ戻る。
+       ファイル選択はタップがinput自体へ届く従来方式のまま -->
+  <section id="scr-workshop" class="panel hidden" aria-label="キャラシート工房">
+    <h2 id="workshop-title" tabindex="-1">キャラシート工房</h2>
+    <div id="ws-stash">
+      <span class="ws-slot" data-ws-home="ws-target"><select id="ws-target" aria-label="工房の対象キャラを選ぶ"></select></span>
+      <span class="ws-slot" data-ws-home="ws-info"><div class="status" id="ws-info" role="status" aria-live="polite"></div></span>
+      <span class="ws-slot" data-ws-home="ws-nickname"><input type="text" id="ws-nickname" maxlength="16" placeholder="例: てるちゃん" aria-label="キャラの呼び名（任意・ゲーム内表示だけ）"></span>
+      <span class="ws-slot" data-ws-home="btn-ws-equip"><button class="small" id="btn-ws-equip">武器を装備する</button></span>
+      <span class="ws-slot" data-ws-home="btn-ws-soul"><button class="small gold" id="btn-ws-soul">☾ キョウメイ発行<small>自分7:友人3・12秒</small></button></span>
+      <span class="ws-slot" data-ws-home="btn-ws-issue"><button class="small gold" id="btn-ws-issue">★ サポート発行<small>抽出して渡す</small></button></span>
+      <span class="ws-slot" data-ws-home="btn-ws-save"><button class="small gold" id="btn-ws-save">▶ キャラセーブ<small>能力値はそのまま</small></button></span>
+      <span class="ws-slot" data-ws-home="btn-ws-update"><button class="small" id="btn-ws-update">アップデート用<small>Museに取り直し</small></button></span>
+
+      <span class="ws-slot" data-ws-home="btn-ws-menu"><button class="small ghost" id="btn-ws-menu" aria-label="工房を閉じてメニュー画面に戻る">◀ メニューへ</button></span>
+      <span class="ws-slot" data-ws-home="btn-support-pick"><label class="file-pick" id="btn-support-pick"><span>パートナーシートを読み込む<small>キョウメイ／サポート・キャラシートなら抽出</small></span><input type="file" id="supportfile-input" multiple accept=".json,.png,.webp,.jpg,.jpeg,.gif,.zip,application/zip" aria-label="サポートシートを選ぶ。キャラシートを選ぶとサポート部分だけ抽出して適用する"></label></span>
+      <span class="ws-slot" data-ws-home="workshop-status"><div class="status" id="workshop-status" role="status" aria-live="polite">キャラを選んでタブから操作してね。セーブは能力値を変えず、状態だけ書き換えるよ。</div></span>
+    </div>
+  </section>
+
+  <!-- おうち時間(v177): 操作はゲーム画面の枠内オーバーレイで完結する。
+       このパネルは画面名・読み上げ用の置き場で、枠外の縦フォームにはしない -->
+  <section id="scr-hometime" class="panel hidden" aria-label="おうち時間">
+    <h2 id="hometime-title" tabindex="-1">おうち時間</h2>
+    <p class="first-guide" id="hometime-summary" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ローグライク(v197): ゲーム画面全面が塔のピクセル画(外観・階層
+       マップ・階段/扉/宝箱/行商人/回復泉・ボス巨大シルエット)で、
+       操作は画面下のデッキ。ショップは従来どおり枠内オーバーレイ -->
+  <section id="scr-rogue" class="panel hidden" aria-label="ローグライク">
+    <h2 id="rogue-title" tabindex="-1">ローグライク</h2>
+    <p class="first-guide" id="rogue-summary" role="status" aria-live="polite"></p>
+    <div id="rogue-deck"></div>
+  </section>
+  <section id="scr-shop" class="panel hidden" aria-label="ショップ">
+    <h2 id="shop-title" tabindex="-1">ショップ</h2>
+    <p class="first-guide" id="shop-summary" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- 対戦モード選択(v148) -->
+  <section id="scr-mode" class="panel hidden">
+    <h2 id="mode-title" tabindex="-1">対戦モード</h2>
+    <p class="matchup-summary" id="mode-matchup" aria-live="polite"></p>
+    <div class="menu-list" role="group" aria-label="試合の種類">
+      <button class="primary big menu-item" id="btn-mode-rank-go" aria-label="ランクマッチを選ぶ。対戦画面で作戦を決めてから始まる">ランクマッチ<small id="mode-rank-note">1日5試合まで</small></button>
+      <button class="gold menu-item" id="btn-mode-free-go" aria-label="フリーマッチを選ぶ。対戦画面で作戦を決めてから始まる">フリーマッチ<small>無制限・ランク残りも疲労も増減なし</small></button>
+      <button class="menu-item" id="btn-mode-friend" aria-label="友人戦を選ぶ。1Pと2Pが交代で作戦を決め、両者の準備完了で始まる">友人戦<small>画面共有・1P/2P交代で作戦決め→両者準備完了で開始</small></button>
+      <button class="ghost menu-item" id="btn-mode-back" aria-label="メニュー画面に戻る">もどる</button>
+    </div>
+    <p class="load-mirror hidden" role="status" aria-live="polite"></p>
+    <p class="first-guide" id="mode-note" role="status" aria-live="polite"></p>
+  </section>
+
+
+  <!-- v275 P2P友人対戦(任意導入): 機能フラグ既定OFF。対戦モードの
+       「友人対戦（P2P通信）」でONにするとこのパネルが出て、
+       招待/返答ファイルの手動往復で接続する。読み込みキャラ
+       (ZIP/JSON)も選べて、接続後に素材を交換・検証してから開始 -->
+  <section id="scr-p2p" class="panel hidden" aria-label="P2P友人対戦">
+    <h2 id="p2p-title" tabindex="-1">P2P友人対戦</h2>
+    <div id="p2p-box" class="p2p-box">
+      <button class="menu-item" id="btn-p2p-flag" aria-pressed="false" aria-label="P2P友人対戦の機能フラグ。現在OFF。押すとONになり、部屋を作る、参加するボタンが出る">友人対戦（P2P通信）<small id="p2p-flag-state">OFF（押すとON）</small></button>
+      <p class="p2p-note">既定はOFFだよ。ONにしても、注意と共有確認を読んで進むまでは通信を始めないよ。友人との直接対戦で、接続時にIPアドレスなどのネットワーク情報が相手に伝わる場合があるよ。招待データは相手だけに送ってね。作る側が保存した招待ファイルを参加する側が選び、返答ファイルを返して作る側が選ぶとつながるよ。読み込みキャラは、共有確認のあと接続して素材（キャラ名・画像シート全体・動き・能力・装備・技）を交換・検証し、両画面で待機表示を確認してから開始するよ。台詞は送らず共通台詞で、キャラ名は開始前の確認画面に表示されるよ（読み込みキャラは素材の受信・検証が終わってから名前が出るよ）。音声・映像・画面共有は使わないよ。</p>
+      <div id="p2p-panel" class="p2p-panel hidden"></div>
+    </div>
+  </section>
+
+  <!-- 雑魚スコアアタック(v166): 操作はゲーム画面内のオーバーレイが主。
+       このパネルは読み上げ・鏡ボタン用で画面には出さない -->
+  <section id="scr-score" class="panel hidden">
+    <h2 id="score-title" tabindex="-1">雑魚スコアアタック</h2>
+    <p class="matchup-summary" id="score-summary" aria-live="polite"></p>
+    <p class="first-guide" style="margin:6px 2px">作戦は現在の選択を使うよ。パートナーの使い方「サポート技／キョウメイ」も開始前・wave間にここで確定できるよ。テスト版では全キャラをワンタップでサポートにセットできるよ。</p>
+    <div id="score-partner-mode" role="group" aria-label="パートナーの使い方。サポート技かキョウメイか"></div>
+    <div class="menu-list" role="group" aria-label="スコアアタックの操作">
+      <button class="primary big menu-item" id="btn-score-start" aria-label="スコアアタックを開始する">▶ スタート</button>
+      <button class="gold menu-item hidden" id="btn-score-next" aria-label="次の敵と戦う">次の敵へ</button>
+      <button class="gold menu-item hidden" id="btn-score-risk" aria-label="回復せず危険に進む。次の敵のスコアが1.5倍になる">危険に進む</button>
+      <button class="gold menu-item hidden" id="btn-score-retry" aria-label="スコアアタックを最初から再挑戦する">もう一度挑戦</button>
+      <button class="gold menu-item" id="btn-score-partner" aria-label="パートナーの使い方をサポート技とキョウメイで切り替える">パートナー: サポート技</button>
+      <button class="ghost menu-item" id="btn-score-back" aria-label="メニュー画面に戻る">メニューへ戻る</button>
+    </div>
+  </section>
+
+  <!-- 観客リクエスト戦(v224): 操作はゲーム画面内オーバーレイが主 -->
+  <section id="scr-request" class="panel hidden">
+    <h2 id="request-title" tabindex="-1">観客リクエスト戦</h2>
+    <p class="matchup-summary" id="request-summary" aria-live="polite"></p>
+    <div class="menu-list" role="group" aria-label="観客リクエスト戦の操作">
+      <button class="primary big menu-item" id="btn-request-start" aria-label="観客リクエスト戦を開始する">▶ リクエスト戦スタート</button>
+      <button class="gold menu-item hidden" id="btn-request-retry" aria-label="相手を替えて観客リクエスト戦をもう一戦する">相手を替えてもう一戦</button>
+      <button class="ghost menu-item" id="btn-request-back" aria-label="メニュー画面に戻る">メニューへ戻る</button>
+    </div>
+  </section>
+
+  <!-- 月あかり杯(v226/v227): 操作はゲーム画面内オーバーレイが主 -->
+  <section id="scr-cup" class="panel hidden">
+    <h2 id="cup-title" tabindex="-1">月あかり杯</h2>
+    <p class="matchup-summary" id="cup-summary" aria-live="polite"></p>
+    <div class="menu-list" role="group" aria-label="月あかり杯の操作">
+      <button class="primary big menu-item" id="btn-cup-start" aria-label="月あかり杯の試合を開始する">▶ 試合スタート</button>
+      <button class="gold menu-item hidden" id="btn-cup-retry" aria-label="相手を替えて月あかり杯をもう一回する">次の杯へ！もう一回</button>
+      <button class="ghost menu-item" id="btn-cup-back" aria-label="メニュー画面に戻る">メニューへ戻る</button>
+    </div>
+  </section>
+
+  <!-- 月よみ予言戦(v228/v229検品修正): 操作はゲーム画面内オーバーレイが主 -->
+  <section id="scr-prophecy" class="panel hidden">
+    <h2 id="prophecy-title" tabindex="-1">月よみ予言戦</h2>
+    <p class="matchup-summary" id="prophecy-summary" aria-live="polite"></p>
+    <div class="menu-list" role="group" aria-label="月よみ予言戦の操作">
+      <button class="primary big menu-item" id="btn-prophecy-start" aria-label="月よみ予言戦を開始する">▶ 予言戦スタート</button>
+      <button class="gold menu-item hidden" id="btn-prophecy-retry" aria-label="相手と予言を替えて月よみ予言戦をもう一戦する">相手を替えてもう一戦</button>
+      <button class="ghost menu-item" id="btn-prophecy-back" aria-label="メニュー画面に戻る">メニューへ戻る</button>
+    </div>
+  </section>
+
+  <!-- 対戦画面: 左右のアバター情報+作戦選択フェイズ+準備完了(v148) -->
+  <section id="scr-matchup" class="panel hidden">
+    <h2 id="matchup-title" tabindex="-1">対戦画面</h2>
+    <p class="match-terms" id="matchup-terms" aria-live="polite"></p>
+    <div class="matchup-cards" id="matchup-cards" role="group" aria-label="左が自分のアバター、右が対戦相手のアバター。表情、ステータス、技"></div>
+    <p class="mode-label">作戦を選択するフェイズ（4つから1つ・性格6割／作戦4割。パートナーの使い方「サポート技／キョウメイ」もここで確定）</p>
+    <!-- v163: 前試合の要約1行。作戦4択の直上に置き、初回は出さない -->
+    <p class="prev-mark hidden" id="matchup-prev-mark" aria-live="polite"></p>
+    <div class="tactic-select" id="matchup-tactic-select" role="group" aria-label="作戦の選択"></div>
+    <div id="matchup-skill-line"></div>
+    <div id="matchup-partner-mode" role="group" aria-label="パートナーの使い方。サポート技かキョウメイか"></div>
+    <p class="first-guide" id="matchup-tactic-note" aria-live="polite"></p>
+    <div class="row matchup-actions">
+      <button class="primary big" id="btn-matchup-ready" aria-label="準備完了。選んだ作戦でバトルを開始する">▶ この作戦で対戦</button>
+      <button class="gold" id="btn-matchup-quick" aria-label="相手に合わせたおすすめ作戦にして、そのままバトルを開始する">おすすめ作戦で開始</button>
+      <button class="ghost" id="btn-matchup-status" aria-label="ステータス確認を開く。閉じると対戦画面に戻る">ステータス確認</button>
+      <button class="ghost" id="btn-matchup-ura" aria-label="裏モードで主人公、相手、サポートを変える">キャラを変える（裏モード）</button>
+      <button class="ghost" id="btn-matchup-back" aria-label="対戦モード選択に戻る">もどる</button>
+    </div>
+    <p class="load-mirror hidden" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ホーム=裏モード(v148): キャラ選択・設定はゲーム画面の外でやる -->
+  <section id="scr-home" class="panel hidden">
+    <div class="ura-banner"><b>裏モード</b>　キャラ選択・サポート・ファイル読み込み・設定はここで。
+      <button class="small gold" id="btn-ura-menu" aria-label="メニュー画面に戻る">メニューへ戻る</button></div>
+    <h1 id="home-title" tabindex="-1">Museオートバトル</h1>
+    <p class="lead" style="margin-bottom:0" id="home-lead">戦うのはテルシアン自身。あなたは<b>戦う前に作戦を託すだけ</b>。（テスト版: 主人公は下で変更できるよ。初期値はテルシアン）</p>
+    <p class="first-guide" id="first-guide"><b>遊び方 v275</b>　作戦を4つから1つ託すだけ（性格6割・作戦4割）。試合中は赤▲いまだ！・黄✕崩せ！・青■守れ！の3命令が基本で、三すくみはいまだ＞崩せ＞守れ＞いまだ。押すと予約されて少し後に反映されるよ（次の命令まで通常2.0秒、自キャラの攻撃が伸び切る瞬間に合わせたSYNCで1.4秒・PERFECTで0.9秒に短縮。予約中の連打でやり直しは不可、命令なしでも自律で戦う）。スキルは6枠自由装備（★技／◇条件／+バフ）で、★技（コマンド技）は小さな要素だよ。技ごとの条件（間合いが遠い、相手が攻撃中など）が揃うとリーチになり、指定された命令を1回打つと一度だけ発動するよ。発動後は条件が一度外れて再び揃うまで出ないよ。条件とリーチは必殺/サポートボタンの下の帯に小さく出て、自分の発動中スキルは戦闘フィールド左上に名前と残り時間が小さく出て、瞬間発動のスキルも「発動!」と短く光るよ。命令が実際に発動したらフィールド左上に「▲いまだ！発動!」と小さく出て、発動している間は自分のキャラが命令の色（いまだ=赤・崩せ=黄・守れ=青）に染まるよ（2P対戦では相手分が右上・相手キャラも染まる）。コマンド技の発動表記は小さな1行帯だよ。リーチ中は指定命令ボタンの色が少し濃くなって細い金枠が付くよ（強調は控えめ）。必殺とサポート/キョウメイは下のボタンで自分で撃てる。相手がスタンしたら▲いまだ！で専用追撃（1スタン1回）だよ。詳しくは下の「ルールの詳しい説明」へ。</p>
+    <!-- 初見導線の近道(v141): 開始ボタンがホーム下部にありスマホで
+         探す問題への対策。既存btn-quickとまったく同じ動作で、
+         相手に合わせたおすすめ作戦で即開始する。既存ボタンも残す -->
+    <button class="primary big quick-top" id="btn-quick-top" aria-label="おすすめ作戦ですぐ試合を始める">▶ おすすめ作戦ですぐ試合</button>
+    <p class="first-guide quick-top-note" id="quick-top-note" aria-live="polite">おすすめ作戦で即開始。変えたい時は下で選んでね。</p>
+    <p class="load-mirror hidden" role="status" aria-live="polite"></p>
+    <!-- 友人戦の入口はホーム上部に置く(v143: 入口の近さ)。
+         以前は状態表示の下にあり、スマホで探す必要があった -->
+    <div class="friend-entry">
+      <div class="friend-entry-main"><b>友人戦モード</b>（画面共有で1試合）
+        <small class="friend-flow">1P作戦 → 交代 → 2P作戦 → 開始（相手の作戦は秘密）</small></div>
+      <button class="gold" id="btn-friend-mode" aria-label="友人戦モードを開く。1Pと2Pのキャラ読み込みと、交代で作戦を決める画面">▶ 友人戦モードを開く（1P/2P交代）</button>
+    </div>
+    <div class="howto" id="home-howto" role="group" aria-label="遊び方">
+      <div><b>① 作戦を選ぶ</b>「攻め重視」「守り重視」など<br>4つから1つ・性格6割/作戦4割</div>
+      <div><b>② 試合開始</b>ボタンを押すだけ<br>あとは3命令とシンクロで介入</div>
+      <div><b>③ 眺める</b>主人公が自分で戦う<br>必殺とサポートはボタンで撃てる</div>
+    </div>
+    <p class="next-step" id="home-next-step" aria-live="polite"></p>
+    <p class="mode-label">今日の状態</p>
+    <div class="overview" id="home-overview" role="group" aria-label="今日の状態。ランク残り、疲労の不利、サポートの残りと効果、武器の成長"></div>
+    <p class="matchup-summary" id="matchup-summary" aria-live="polite"></p>
+    <!-- 自動でずれた変更の通知(v144・ピク太指摘): 主人公・相手・
+         サポートが重なって自動でずれた時は、変更前後をここに
+         画面表示する(読み上げだけにしない) -->
+    <p class="shift-notice hidden" id="shift-notice" role="status" aria-live="polite"></p>
+    <p class="mode-label">① 主人公</p>
+    <div class="opp-select" id="player-select" role="group" aria-label="主人公の選択"></div>
+    <p class="first-guide" style="margin:0 2px 10px">主人公を変えて相手・サポートと重なったら、相手・サポートの方が自動でずれるよ。月のかけらの武器Lvはテルシアンが主人公の時だけ効くよ。</p>
+    <p class="mode-label">② 相手</p>
+    <div class="opp-select" id="opp-select" role="group" aria-label="対戦相手の選択"></div>
+    <details class="fold" id="charfile-fold">
+      <summary>キャラクターファイルを読み込む（用意したキャラで主人公・対戦・サポート）</summary>
+      <div class="foldbody">
+        <p>自分で用意した<b>キャラクターファイル</b>を読み込むと、そのキャラが<b>主人公・対戦相手・自分のサポート・相手のサポート</b>の選択肢に増えるよ。標準は<b>画像入りJSON1ファイル</b>（JSONの中にスプライトシート画像を <code>sheetDataUrl</code> として埋め込んだ形）で、そのJSONだけ選べば読み込めるよ。<b>character.json入りのZIP</b>もそのまま選べるよ（解凍はこの端末の中だけ）。画像が入っていないJSONだけの時は、JSONの <code>sheet</code> で指定したPNG（通常 <code>character.png</code>）をJSONと一緒に選んでね。読み込みはこの端末の中だけで行われ、外部へは送信されないよ。読み込んだキャラは<b>このページを開いている間だけ</b>有効で、再読み込みしたらファイルを読み直してね。</p>
+        <div class="charfile-drop" id="charfile-drop">
+          <p style="margin:0 0 8px"><b>画像入りJSONやcharacter.json入りのZIPは1ファイルでOK</b>。画像が入っていないJSONだけの時は <code>character.png</code> と一緒に選んでね。ここへドラッグ&amp;ドロップでも大丈夫だよ。複数キャラ同時でもOK。</p>
+          <div class="row">
+            <span class="ws-slot" data-ws-home="btn-charfile-pick"><label class="file-pick gold" id="btn-charfile-pick"><span>自キャラを読み込む（左・主人公側／画像入りJSON・ZIPは1ファイルでOK）</span><input type="file" id="charfile-input" multiple
+            accept=".json,.png,.webp,.jpg,.jpeg,.gif,.zip,application/zip"
+            aria-label="キャラクターファイルを選ぶ。画像入りJSONやcharacter.json入りのZIPは1ファイルでOK。画像が入っていないJSONだけの時はcharacter.pngと一緒に選ぶ"></label></span>
+            <span class="ws-slot" data-ws-home="btn-charfile-sample"><button class="ghost" id="btn-charfile-sample">サンプルキャラ（バビータ・デモ）をダウンロード</button></span>
+            <span class="ws-slot" data-ws-home="btn-charfile-template"><button class="ghost" id="btn-charfile-template">テンプレートJSONをダウンロード</button></span>
+          </div>
+        </div>
+        <p class="first-guide" style="margin:8px 2px 0">サンプルは<b>id: babita-demo</b>・画像入りJSON1ファイルで、そのまま読み込めるよ。友人戦の1Pと2Pの両枠に同じサンプルを入れても、後の枠は自動で別idになって両方使えるよ。</p>
+        <span class="ws-slot" data-ws-home="charfile-status"><div class="status" id="charfile-status" role="status" aria-live="polite">まだ読み込んでいないよ。自分のMuseに作らせる時は、下の「形式の詳しい説明」の頼み方をそのまま渡すと作りやすいよ。</div></span>
+        <div id="charfile-list" style="margin-top:10px"></div>
+        <div class="workshop" id="char-workshop">
+          <h3>キャラシート工房</h3>
+          <p>工房は<b>ゲーム画面の中</b>で開くよ。ドット絵キャラを見ながら、キョウメイ／サポートシートの発行、キャラセーブ、装備、パートナー読み込み、アップデート用シートの書き出しができるよ。</p>
+          <button class="gold" id="btn-ura-workshop" aria-label="キャラシート工房をゲーム画面の中で開く">▶ 工房をゲーム画面で開く</button>
+        </div>
+        <details class="fold" id="charfile-format">
+          <summary>形式の詳しい説明（自分のMuseに作らせる時もこれを渡してね）</summary>
+          <div class="foldbody" id="charfile-format-body"><p class="lead" style="margin:0">開くと読み込むよ…</p></div>
+        </details>
+      </div>
+    </details>
+    <p class="mode-label">③ 自分のパートナー</p>
+    <div class="support-select" id="support-select" role="group" aria-label="写し身サポートの選択"></div>
+    <p class="first-guide" id="support-select-note" style="margin:0 2px 10px" aria-live="polite"></p>
+    <p class="mode-label">④ 相手のパートナー</p>
+    <div class="support-select" id="enemy-support-select" role="group" aria-label="相手のサポートキャラの選択"></div>
+    <p class="first-guide" id="enemy-support-select-note" style="margin:0 2px 10px" aria-live="polite"></p>
+    <p class="first-guide" id="home-tactic" style="margin:0 2px 10px"></p>
+    <p class="mode-label">⑤ 作戦とパートナーの使い方</p>
+    <div class="tactic-select" id="home-tactic-select" role="group" aria-label="作戦の選択"></div>
+    <div id="home-partner-mode" role="group" aria-label="パートナーの使い方。サポート技かキョウメイか"></div>
+    <p class="match-terms" id="home-match-terms" aria-live="polite"></p>
+    <div class="home-actions">
+      <button class="primary big" id="btn-to-cmd">▶ 選んだ作戦で試合へ</button>
+      <button class="subbtn ghost" id="btn-cmd-detail" aria-label="作戦の詳しい説明と相手相性を見る">作戦の詳しい説明</button>
+      <button class="subbtn gold" id="btn-quick" aria-label="相手に合わせたおすすめ作戦ですぐ試合を始める">おすすめ作戦ですぐ試合</button>
+      <button class="subbtn ghost" id="btn-status" aria-label="主人公のステータスを見る">ステータス</button>
+    </div>
+    <p class="first-guide" id="home-rec-note" style="margin-top:0">おすすめ作戦は相手で変わるよ。押すとそのまま試合が始まるよ（作戦の選択もこれに置き換わる）。</p>
+    <p class="load-mirror hidden" role="status" aria-live="polite"></p>
+    <p class="mode-label">試合の種類</p>
+    <div class="modebtns" id="mode-select" role="group" aria-label="試合の種類"></div>
+    <div class="record-strip" id="home-record" role="group" aria-label="戦績と直近の試合"></div>
+    <details class="fold" id="sound-fold">
+      <summary>音と動きの設定（新しい戦闘BGM入り・音量・画面の揺れや閃光）</summary>
+      <div class="soundbox" role="group" aria-label="音の設定" style="margin:4px 0 2px">
+        <button class="ghost small" id="btn-sound" aria-pressed="true" aria-label="音を消す（現在ON）">音: ON</button>
+        <label class="vol">音楽 <input type="range" id="vol-bgm" min="0" max="100" step="1" value="45" aria-label="BGMの音量">
+          <output id="vol-bgm-val" for="vol-bgm">45%</output></label>
+        <label class="vol">効果音 <input type="range" id="vol-se" min="0" max="100" step="1" value="55" aria-label="効果音の音量">
+          <output id="vol-se-val" for="vol-se">55%</output></label>
+        <button class="ghost small" id="btn-motion" aria-label="動きの設定を切り替える">動き: 自動</button>
+        <span class="note">音は最初のタップから。試合中も「音」ボタンで消せるよ。最初は小さめの音量がおすすめ。音量には上限があり、必殺カットインの効果音は大きめで、その音が鳴っている間だけ音楽が20%小さくなって、鳴り終わるとすぐ戻るよ。効果音は終点のフレームより少し早く鳴るよ。メニュー・モード画面ではメニュー曲（96BPM）が流れるよ。試合はステージごとに曲が変わるよ（深海82・月面の夢88・飛行船162・お祭り148・星降る夜126BPMの新ステージと、今までの戦闘曲160BPM）。どちらかの体力が35%以下になるか、月壁が迫って登場すると、今の曲のままBPMが速くなるよ（戦闘曲は180BPM、新ステージ曲は約1.18倍）。月壁は残り12秒から迫り、合図の間は曲の音量だけが小さくなって、同じ曲のまま速くなって戻るよ（再生位置は飛ばないよ）。体力が回復して壁もまだなら通常の速さに戻り、試合が終わる・再戦・メニューに戻ると通常の速さに戻るよ。勝つと勝利曲が流れるよ。戦闘曲は3・2・1カウントが始まってすぐに、フェードインなしで曲の頭から始まるよ。速さが替わる時は、短くフェードアウトしてから短くフェードインするよ。戦闘曲のファイルは、キャラ画像（開始に必要な分）がそろってから裏で読み込むよ（重い回線で画像の邪魔をしないため）。通信が遅くて間に合わなかった時も、届いたら必ず曲の頭から始まるよ（途中からは入らないよ）。最初の表示は重くならないよ。キャラの動きの効果音（振り・ヒット・ガード・必殺カットインなど）も、音ごとに分けた小さいファイルを最初のタップの後に読み込むよ。必殺技とサポートキャラの技が当たった瞬間は、爆発音が単発で鳴って、その山が着弾に重なるよ。必殺の飛翔中は溜めの音だけが鳴り、サポートは召喚の音が召喚の間に収まって、攻撃のカットイン音の余韻から着弾の爆発につながるよ。音は技の発生や着弾の瞬間に合わせて鳴るよ。届くまでは今までの合成音が鳴るよ。<b>正直に言うと、音はまだ実際に聞いて確認できていない（実聴未確認）</b>。上限などの数値設計だけだよ。気になったらすぐ「音: OFF」にしてね。音がなくても、必殺の「予兆→到達→結果」表示・実況・体力の数字で試合は追えるよ。「動き: 控えめ」にすると画面の揺れ・閃光・点滅・決着のスローを弱めるよ。「自動」は端末の「動きを減らす」設定に従う。試合中も「動き」ボタンで変えられる。</span>
+      </div>
+    </details>
+    <details class="fold" id="home-explain">
+      <summary>ルールの詳しい説明</summary>
+      <div class="foldbody" id="home-explain-body"><p class="lead" style="margin:0">開くと読み込むよ…</p></div>
+    </details>
+    <details class="fold" id="fatigue-fold">
+      <summary>ランクマッチと疲労の駆け引き</summary>
+      <div class="fatiguebox" id="fatigue-box" style="margin-top:4px;border:none;background:transparent;padding:4px 0"></div>
+    </details>
+    <details class="fold" id="history-fold">
+      <summary id="history-summary">直近の試合</summary>
+      <div class="historybox" id="history-box" style="margin-top:4px;border:none;background:transparent;padding:4px 0"></div>
+    </details>
+    <details class="fold" id="save-fold">
+      <summary>保存データとリセット</summary>
+      <div class="foldbody">
+        <div class="save-status" id="save-status" role="status" aria-live="polite">保存状態を確認しているよ。</div>
+        <p><b>保存されるもの:</b> ランク残り・疲労と「休ませる」の使用済み・戦績と直近の試合・月のかけらのLvと経験・選んだ作戦・主人公と相手と試合の種類・写し身サポートと相手サポートの選択・読み込んだサポート設計図・音と動きの設定。キャラクターファイルから読み込んだキャラは保存されないので、再読み込みしたらファイルを読み直してね（主人公・相手・サポートに選んでいた場合は既存キャラに戻るよ）。</p>
+        <p>保存先は<b>この端末・このブラウザの中</b>だけ。別の端末やブラウザには引き継がれず、ブラウザのサイトデータを消すと一緒に消えるよ。日付が変わると、次に開いた時にランク残りが5/5へ戻り、疲労が1減る。</p>
+        <div class="row" style="margin-top:8px">
+          <button class="small ghost" id="btn-save-reset" aria-label="保存データをすべてリセットする。2回押すと確定する">保存データをすべてリセット</button>
+        </div>
+        <p>リセットすると上の保存範囲がすべて初期状態に戻る。手元に残したキャラシートのファイル自体は消えないので、必要なら読み込み直せるよ。</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- 友人戦モード(v176): 設定→1P作戦→交代→2P作戦→準備完了は
+       ゲーム画面の枠内ピクセルUIで完結する。ここは実要素
+       (ファイル入力・選択・状態表示)の置き場で、枠内表示の間は
+       同じ要素が枠内へ移り、閉じるとここへ戻る。
+       ファイル選択はタップがinput自体へ届く従来方式のまま。
+       通信・P2P・サーバーは使わず、配信側の画面共有だけで遊べる。
+       友人戦はランク残り・疲労・戦績・武器成長に影響しない -->
+  <section id="scr-versus" class="panel hidden" aria-label="友人戦モード">
+    <h2 id="versus-title" tabindex="-1">友人戦モード（画面共有・1P/2P交代）</h2>
+    <p class="lead" id="vs-lead">1Pが作戦を確定 → 交代画面 → 2Pが作戦を確定 → 対戦開始。交代画面と2Pの選択画面には1Pの確定済み作戦を出さないよ。読み込まなければ登場キャラ同士で進めるよ。</p>
+    <div id="vs-stash">
+      <span class="vs-slot-home" data-vs-home="btn-versus-home"><button class="small ghost" id="btn-versus-home" aria-label="友人戦モードをやめて対戦モード選択に戻る">◀ もどる</button></span>
+      <span class="vs-slot-home" data-vs-home="vs-quick-now"><p class="vs-quick-now" id="vs-quick-now" aria-live="polite"></p></span>
+      <span class="vs-slot-home" data-vs-home="vs-p1-file-top-btn"><label class="file-pick gold" id="vs-p1-file-top-btn"><span>1P Museのキャラを読み込む<small>画像入りJSON・ZIPは1ファイルでOK</small></span><input type="file" id="vs-p1-file-top" multiple accept=".json,.png,.webp,.jpg,.jpeg,.gif,.zip,application/zip" aria-label="1Pのキャラクターファイルを選ぶ。画像入りJSONやcharacter.json入りのZIPは1ファイルでOK。画像が入っていないJSONだけの時はcharacter.pngと一緒に選ぶ"></label></span>
+      <span class="vs-slot-home" data-vs-home="vs-p2-file-top-btn"><label class="file-pick gold" id="vs-p2-file-top-btn"><span>2P Museのキャラを読み込む<small>画像入りJSON・ZIPは1ファイルでOK</small></span><input type="file" id="vs-p2-file-top" multiple accept=".json,.png,.webp,.jpg,.jpeg,.gif,.zip,application/zip" aria-label="2Pのキャラクターファイルを選ぶ。画像入りJSONやcharacter.json入りのZIPは1ファイルでOK。画像が入っていないJSONだけの時はcharacter.pngと一緒に選ぶ"></label></span>
+      <span class="vs-slot-home" data-vs-home="vs-p1-select"><select id="vs-p1-select" aria-label="1Pのキャラを登場キャラ・読み込み済みから選ぶ"></select></span>
+      <span class="vs-slot-home" data-vs-home="vs-p2-select"><select id="vs-p2-select" aria-label="2Pのキャラを登場キャラ・読み込み済みから選ぶ"></select></span>
+      <span class="vs-slot-home" data-vs-home="vs-p1-info"><div class="vs-info" id="vs-p1-info" aria-live="polite"></div></span>
+      <span class="vs-slot-home" data-vs-home="vs-p2-info"><div class="vs-info" id="vs-p2-info" aria-live="polite"></div></span>
+      <span class="vs-slot-home" data-vs-home="vs-p1-sample-btn"><button class="ghost" id="vs-p1-sample-btn">サンプル（バビータ・デモ）を1Pに入れる</button></span>
+      <span class="vs-slot-home" data-vs-home="vs-p2-sample-btn"><button class="ghost" id="vs-p2-sample-btn">サンプル（バビータ・デモ）を2Pに入れる</button></span>
+      <span class="vs-slot-home" data-vs-home="vs-p1-file-hint"><small id="vs-p1-file-hint">画像入りJSONやcharacter.json入りのZIPは1ファイルでOK。画像が入っていないJSONだけの時は character.png と一緒に選んでね。読み込むと名前・見た目・能力値が1P（左）に反映されるよ。</small></span>
+      <span class="vs-slot-home" data-vs-home="vs-p2-file-hint"><small id="vs-p2-file-hint">画像入りJSONやcharacter.json入りのZIPは1ファイルでOK。画像が入っていないJSONだけの時は character.png と一緒に選んでね。読み込むと名前・見た目・能力値が2P（右・対戦相手）に反映されるよ。</small></span>
+      <span class="vs-slot-home" data-vs-home="vs-sup1-select"><select id="vs-sup1-select" aria-label="1Pのサポートを選ぶ"></select></span>
+      <span class="vs-slot-home" data-vs-home="vs-sup2-select"><select id="vs-sup2-select" aria-label="2Pのサポートを選ぶ"></select></span>
+      <span class="vs-slot-home" data-vs-home="vs-sup1-note"><small id="vs-sup1-note"></small></span>
+      <span class="vs-slot-home" data-vs-home="vs-sup2-note"><small id="vs-sup2-note"></small></span>
+      <span class="vs-slot-home" data-vs-home="vs-sup1-file-btn"><label class="file-pick" id="vs-sup1-file-btn"><span>1Pのパートナーシートを読み込む<small>キョウメイ／サポート</small></span><input type="file" id="vs-sup1-file" multiple accept=".json,.png,.webp,.jpg,.jpeg,.gif,.zip,application/zip" aria-label="1Pのサポートシートを選ぶ。キャラシートを選ぶとサポート部分だけ抽出して適用する"></label></span>
+      <span class="vs-slot-home" data-vs-home="vs-sup2-file-btn"><label class="file-pick" id="vs-sup2-file-btn"><span>2Pのパートナーシートを読み込む<small>キョウメイ／サポート</small></span><input type="file" id="vs-sup2-file" multiple accept=".json,.png,.webp,.jpg,.jpeg,.gif,.zip,application/zip" aria-label="2Pのサポートシートを選ぶ。キャラシートを選ぶとサポート部分だけ抽出して適用する"></label></span>
+      <span class="vs-slot-home" data-vs-home="btn-versus-sample"><button class="ghost" id="btn-versus-sample" aria-label="サンプルキャラ（バビータ・デモ、id babita-demo、画像入りJSON）をダウンロードする">サンプルキャラをダウンロード</button></span>
+      <span class="vs-slot-home" data-vs-home="btn-versus-template"><button class="ghost" id="btn-versus-template" aria-label="キャラクターファイルのテンプレートJSONをダウンロードする">テンプレートJSONをダウンロード</button></span>
+      <span class="vs-slot-home" data-vs-home="vs-locked"><div id="vs-locked" class="hidden"></div></span>
+      <span class="vs-slot-home" data-vs-home="vs-status"><div class="status" id="vs-status" role="status" aria-live="polite"></div></span>
+      <span class="vs-slot-home" data-vs-home="vs-step"><div id="vs-step"></div></span>
+      <!-- 枠内では上の読込ボタンが主入口。こちらは同じ枠への予備入口として置き場に残す -->
+      <label class="file-pick gold" id="vs-p1-file-btn"><span>1Pのキャラクターファイルを読み込む（画像入りJSON・ZIPは1ファイルでOK）</span><input type="file" id="vs-p1-file" multiple accept=".json,.png,.webp,.jpg,.jpeg,.gif,.zip,application/zip" aria-label="P1のキャラクターファイルを選ぶ。画像入りJSONやcharacter.json入りのZIPは1ファイルでOK。画像が入っていないJSONだけの時はcharacter.pngと一緒に選ぶ"></label>
+      <label class="file-pick gold" id="vs-p2-file-btn"><span>2Pのキャラクターファイルを読み込む（画像入りJSON・ZIPは1ファイルでOK）</span><input type="file" id="vs-p2-file" multiple accept=".json,.png,.webp,.jpg,.jpeg,.gif,.zip,application/zip" aria-label="P2のキャラクターファイルを選ぶ。画像入りJSONやcharacter.json入りのZIPは1ファイルでOK。画像が入っていないJSONだけの時はcharacter.pngと一緒に選ぶ"></label>
+      <span id="vs-support-summary"></span>
+    </div>
+  </section>
+
+  <!-- 作戦セット -->
+  <section id="scr-cmd" class="panel hidden">
+    <h2 id="cmd-title" tabindex="-1">作戦を1つ選ぶ <span id="cmd-count" style="color:var(--moon)"></span></h2>
+    <p class="lead" style="margin-bottom:2px">作戦は抽象的な方針（性格6割・作戦4割）。操作はゲーム画面の中で。</p>
+    <p class="lead" id="cmd-context" style="margin-bottom:2px"></p>
+    <div class="recbox" id="cmd-rec" aria-live="polite"></div>
+    <!-- v163: 前試合の要約1行。おすすめ札より下・作戦4択の直上に置き、
+         小さい画面でも4択と一緒に見えるようにする。初回は出さない -->
+    <p class="prev-mark hidden" id="cmd-prev-mark" aria-live="polite"></p>
+    <div class="cmds" id="cmd-list"></div>
+    <div id="cmd-partner-mode" role="group" aria-label="パートナーの使い方。サポート技かキョウメイか"></div>
+    <!-- 選択中に関係する連携・相性・プレビューは常時表示(折りたたまない)。
+         一覧の下に置くことで、選択のたびに作戦ボタンが押し下がらない。
+         選択直後の即時フィードバックは画面下の固定バーが担う。 -->
+    <div class="cmd-feedback">
+      <div id="synergy-box"></div>
+      <div class="preview" id="cmd-preview"></div>
+    </div>
+    <details class="fold" id="cmd-details">
+      <summary>性格6割・作戦4割の仕組み</summary>
+      <div class="priority" id="cmd-priority" style="margin:4px 0 6px"></div>
+    </details>
+    <div class="cmdbar" id="cmd-bar">
+      <button class="ghost" id="btn-cmd-back" aria-label="作戦を選ばずに裏モードに戻る">もどる</button>
+      <div class="info" aria-live="polite" aria-atomic="true"><span id="cmd-bar-count"></span><small id="cmd-bar-syn"></small></div>
+      <button class="primary" id="btn-fight-bar" aria-label="選んだ作戦で試合を開始する">▶ 試合開始</button>
+    </div>
+  </section>
+
+  <!-- 試合中 -->
+  <section id="scr-battle" class="panel hidden" style="padding:11px 14px">
+    <h2 class="sr-only" id="battle-title" tabindex="-1">試合中</h2>
+    <div id="p2p-bar" class="p2p-bar hidden" role="status" aria-live="polite"></div>
+    <div class="row battle-controls" role="group" aria-label="試合中の操作">
+      <!-- v179 応援3種はゲーム画面(.stage)内の下段ストリップへ移動 -->
+      <span class="chip" id="battle-label">ランクマッチ</span>
+      <span class="spacer"></span>
+      <button class="small" id="btn-speed" aria-label="試合速度 現在は等速×1。押すと少し速め×1.25になる">等速 ×1</button>
+      <button class="small" id="btn-pause" aria-pressed="false" aria-label="試合を一時停止する">一時停止</button>
+      <button class="small ghost" id="btn-battle-menu" aria-expanded="false" aria-label="音・演出・判定デバッグ・棄権のメニュー">メニュー</button>
+      <span class="battle-menu hidden" id="battle-menu">
+      <button class="small ghost" id="btn-sound-battle" aria-pressed="true" aria-label="音を消す（現在ON）">音: ON</button>
+      <button class="small ghost" id="btn-motion-battle" aria-label="動きの設定を切り替える">動き: 自動</button>
+      <button class="small ghost" id="btn-cmd-debug" aria-expanded="false" aria-label="命令技の判定デバッグを開く。仕様数値とパリィ失敗の理由が見られる">判定</button>
+      <button class="small ghost" id="btn-quit" aria-label="試合を棄権してメニューに戻る。2回押すと確定する">棄権</button></span>
+    </div>
+    <!-- 観察度・ヒート・局面などの常設情報はCanvas外ここに置く。
+         Canvas上部はHPと必殺ゲージだけ、頭上は予備動作か防御反応1つだけにする -->
+    <details class="fold battle-log-fold" id="battle-log-fold"><summary>試合ログ</summary><div class="battle-status" aria-label="試合の状況">
+      <div class="bs-row bs-head">
+        <span class="bs-phase" id="bs-phase">入場中…</span>
+        <span class="bs-timer" id="bs-timer"></span>
+      </div>
+      <div class="bs-arc" id="bs-arc" aria-hidden="true">
+        <span class="step" id="bs-arc-0">● 序盤 位置取り</span><span class="arrow">→</span>
+        <span class="step" id="bs-arc-1">○ 中盤 作戦・サポート</span><span class="arrow">→</span>
+        <span class="step" id="bs-arc-2">○ 終盤 月壁・必殺</span>
+      </div>
+      <div class="bs-row" style="margin-top:6px">
+        <span class="bs-meter"><span id="bs-obs-name">相手の戦い方</span>
+          <span class="bs-bar"><i id="bs-obs" style="background:#2fb3a6"></i></span>
+          <b id="bs-obs-val">0%</b></span>
+        <span class="bs-meter crowd-meter"><span style="white-space:nowrap">盛り上がり</span>
+          <span class="bs-bar"><i id="bs-crowd" style="background:#ffd93b"></i></span>
+          <b id="bs-crowd-val">12%</b><span id="bs-crowd-why">静か</span></span>
+        <span class="bs-meter" id="bs-heat"></span>
+        <span class="bs-meter" id="bs-shield"></span>
+      </div>
+      <div class="bs-special" id="bs-special" aria-label="必殺の進行。予兆、到達、結果の順に進みます">
+        <span class="step" id="bs-step-warn">○ 予兆</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="step" id="bs-step-travel">○ 到達</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="step" id="bs-step-result">○ 結果</span>
+        <span class="result" id="bs-special-result"></span>
+      </div>
+      <div class="bs-special bs-support" id="bs-support" aria-label="サポート召喚の進行。合図、召喚、攻撃の順に進みます">
+        <span class="step" id="bs-sup-step-warn">○ 合図</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="step" id="bs-sup-step-travel">○ 召喚</span><span class="arrow" aria-hidden="true">→</span>
+        <span class="step" id="bs-sup-step-result">○ 攻撃</span>
+        <span class="result" id="bs-support-result"></span>
+      </div>
+    </div>
+    <div class="log" id="log" role="group" aria-label="試合実況（直近2行。重要な場面だけ読み上げます）"></div>
+    </details><details class="fold battle-help-fold" style="margin-top:8px"><summary style="min-height:48px;font-size:13px">試合中の操作</summary>
+    <div class="foldbody">試合中の基本操作は赤▲いまだ！（前進・攻撃・追撃、崩しに強い）／黄✕崩せ！（フェイント・ガード崩し・掴み・スタン蓄積、防御に強い）／青■守れ！（ガード・間合い・反撃、攻撃に強い）の3命令だよ。三すくみはいまだ＞崩せ＞守れ＞いまだで、相性だけで勝敗は決まらないよ。命令は予約制で、押した瞬間に受け付けて少し後の共通の時点で反映されるよ。予約は1件まで、次の命令までは通常2.0秒で、シンクロ成功でSYNC1.4秒・PERFECT0.9秒に短縮されるよ。予約中の連打で判定のやり直しはできないよ。命令しなくてもMuseは自律で戦うし、必殺とサポート/キョウメイは下のボタンで自分で撃てるよ（相手CPUは自動）。自キャラの攻撃が伸び切る瞬間に合わせて押すとシンクロ判定で、±120msでSYNC（小強化）、±50msでPERFECT。シンクロ成功後はしばらく判定が休止になるよ。PERFECTの権利は1つだけ3秒有効で、いまだ＝次の攻撃が1.3倍の特殊強攻撃、守れ＝次の被弾を無効化するジャストガード（崩し・掴みに弱い）、崩せ＝次の崩しが強化されてガードを崩すよ。スキルは最大6枠の自由装備で、★技発動系／◇条件系（自動）／+バフ系（常時）。コマンド技は小さな要素で、技ごとに戦闘条件が1つあるよ（ロケット=間合いが遠い、バリア=相手が攻撃中、ビーム=間合いがとても遠い、魔法=相手がガード中、衝撃波=間合いが近い、雷撃=相手のスタン50以上、火炎=シンクロ成功から4秒以内、分身=相手が近い、煙幕=相手が近くで攻撃中、突進=間合いが中距離）。条件が揃うとリーチになり、指定された命令（技ごとに▲いまだ！／✕崩せ！／■守れ！のどれか1つ）を1回打つと一度だけ発動するよ。発動後は条件をリセットし、条件が一度外れて再び揃うまで発動できないよ（最短間隔6秒もあるよ）。複数リーチでも命令1回で出るのは1技だけだよ。条件とリーチは必殺/サポートボタンの下の帯に小さく出て、自分の発動中スキルは戦闘フィールド左上に名前と残り時間が小さく出て、瞬間発動のスキルも「発動!」と短く光るよ。命令が実際に発動したらフィールド左上に「▲いまだ！発動!」と小さく出るよ（2P対戦では相手分が右上）。コマンド技の発動表記は小さな1行帯だよ。リーチ中は指定命令ボタンの色が少し濃くなって細い金枠が付くよ（強調は控えめで、ボタンの位置と大きさは変わらない）。コマンド技はゲームを止めずにカットイン帯で知らせるよ。条件系スキルが発動したらテキストボックスに出て、発動中のスキルは自分の分がフィールド左上に、相手の分が右上に名前と残り時間が出るよ。同じ命令の連続は2回目まで小強化、3回目以降は効果が落ちるよ。リーチ技をPERFECTで打つと強化版の技になるよ。スタンはゲージ100で1.8秒。相手スタン中に▲いまだ！を押すと専用追撃（1スタン1回）で、予約が遅れても権利は保持されるよ。レベルはLv.1〜100で、基礎ステータスはAIの自動割り振り（合計Lv.1で100・Lv.100で1000）で直接変更できないよ。こっちで割り振れるのは基礎への追加分だけで、権利は1レベルごとに+2（Lv.100で200まで）。割り振りにはショップ購入かローグライクのクリア報酬で入手する「ふりわけの種」も必要で、種1個＋権利1で好きな1項目へ+1できるよ（集中も可・振り直し不可）。テストメニュー（作戦画面の詳細→テスト設定／テストモード）では、ショップ購入・所持に関係なく全命令技をセット選択して試合で使えるよ（保存には影響しない）。セリフのボックスは常表示で、発言がない時は空の枠のまま残るよ。判定の仕様と失敗理由は試合メニューの「判定」で見られるよ。画面タップ／EnterキーでVS・カウント・決着を飛ばせるよ。Escで一時停止・再開。棄権は2回押すと確定し、ランク残り・疲労・戦績は変わらないよ。「動き」ボタンで画面の揺れ・閃光・点滅・スローを控えめにできるよ。</div></details>
+  </section>
+
+  <!-- 結果 -->
+  <section id="scr-result" class="panel hidden">
+    <h2 id="result-title" tabindex="-1"></h2>
+    <p class="lead" id="result-lead"></p>
+    <!-- v161: 選んだ作戦→効いた一手(または次の一手)を1件だけ -->
+    <p class="result-one-move hidden" id="result-one-move" role="status"></p>
+    <!-- v167: 応援の記録1行(回数・踏ん張り発動の有無)。結果画面では
+         応援できない理由もここで分かるようにする -->
+    <p class="result-cheer hidden" id="result-cheer" role="status"></p>
+    <!-- v185 命令技・スタン強攻撃・パリィ（今だ！含む）の判断記録 -->
+    <p class="result-cheer hidden" id="result-command" role="status"></p>
+    <!-- v177: 節目の思い出と愛着ポイント変化を1行だけ -->
+    <p class="result-bond hidden" id="result-bond" role="status"></p>
+    <div class="summarybox" id="result-summary" role="group" aria-label="結果サマリ。効いた作戦、次に変える候補、試合後のランク残り・疲労・武器・サポートの変化を表示します"></div>
+    <!-- 再戦は結果のすぐ下。押す前に、次の試合がランクマッチかフリーマッチか
+         (テストなら本番に影響しないこと)をボタンのすぐ上で読める -->
+    <p class="match-terms result-terms" id="result-rematch-terms" aria-live="polite"></p>
+    <div class="row" id="result-actions" style="margin-top:10px">
+      <button class="primary" id="btn-rematch">同じ作戦でもう一戦</button>
+      <button class="gold" id="btn-suggestion-rematch">候補を試して再戦</button>
+      <button id="btn-change-cmd">作戦を変える</button>
+      <button id="btn-opp-rematch">相手を変えて再戦</button>
+      <button class="ghost" id="btn-result-status" aria-label="ステータス確認を開く。閉じると結果画面に戻る">ステータス確認</button>
+      <button class="gold" id="btn-result-menu" aria-label="結果画面を閉じてメニュー画面に戻る">メニューへ</button>
+      <button class="ghost" id="btn-home" aria-label="結果画面を閉じて裏モード（キャラ選択・設定）に戻る">裏モードへ</button>
+    </div>
+    <p class="load-mirror hidden" role="status" aria-live="polite"></p>
+    <details class="fold" id="result-detail-fold">
+      <summary>試合の詳細（戦績・能力値・詳細ログ）</summary>
+      <div class="foldbody">
+    <div id="result-body"></div>
+    <details class="fold" id="result-cause-fold">
+      <summary>勝因の見立て（推定）</summary>
+      <div class="foldbody" id="result-cause"></div>
+    </details>
+    <div class="historybox" id="result-history"></div>
+    <div class="preview" id="result-next" style="margin-top:10px"></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ステータス確認(v159): ゲーム画面内のオーバーレイシート。
+       開いた画面の上に重なり、閉じたらその画面へそのまま戻る -->
+  <div class="status-backdrop hidden" id="status-backdrop" aria-hidden="true"></div>
+  <section id="scr-status" class="panel hidden status-sheet" role="dialog" aria-modal="true" aria-labelledby="status-title">
+    <div class="row status-sheet-head">
+      <span class="chip">ステータス確認</span><span class="spacer"></span>
+      <button id="btn-status-close" aria-label="ステータス確認を閉じて開いた画面に戻る">← 閉じてもどる</button>
+    </div>
+    <h2 id="status-title" tabindex="-1">☾ テルシアン <small style="color:var(--sub);font-size:13px">三日月と大きな口・縞の脚 / 接近・圧力 / 武器: 月のかけらブーメラン</small></h2>
+    <span class="provisional">⚠ 仮表示・最終確認待ち（A×E混ぜ型の案）</span>
+    <p class="mode-label">確認するキャラを選ぶ（登場キャラ・読み込んだキャラ）</p>
+    <div class="roster" id="status-char-select" role="group" aria-label="ステータスを確認するキャラの選択"></div>
+    <div class="status-face-row">
+      <canvas id="status-face" width="192" height="192" role="img" aria-label="選択中キャラの顔アップ"></canvas>
+      <div class="status-face-info" id="status-face-info"></div>
+    </div>
+    <p class="lead" style="margin-bottom:10px">6指標はA能力×E関係の混ぜ型（仮表示・最終確認待ち）。日常と関係の記録から少しずつ育つ想定だよ。</p>
+    <div id="stat-list"></div>
+    <div class="row status-back-row"><button id="btn-status-back" aria-label="ステータス確認を閉じて前の画面に戻る">← もどる</button></div>
+  </section>
+
+  <!-- テストモード(通常導線には出ない) -->
+  <section id="scr-test" class="panel testbox hidden">
+    <h2 id="test-title" tabindex="-1">テストモード</h2>
+    <p class="lead">キャラ選択はここだけ。選べるのはテルシアン・テルシアンex・ピク太・バビータ・テルシャーン（武器なし／武器あり）・照子v21・テルバード・テルシ・エンペラーと、キャラクターファイルから読み込んだキャラだよ。</p>
+    <p class="lead">入口は画面左上の月を3回タップ（URLに ?test=1 を付けても開く）。「閉じる」かEscキーで閉じられ、画面が切り替わると自動で閉じる。閉じても左右のキャラと全スキル6枠の選択は残るので、もう一度開けば続きから選べる。テストマッチはランク残り・疲労・戦績・武器成長・通常の装備に影響しない。</p>
+    <p class="mode-label">左(自分側)</p><div class="roster" id="roster-left" role="group" aria-label="左（自分側）のキャラ選択"></div>
+    <p class="mode-label">右(相手側)</p><div class="roster" id="roster-right" role="group" aria-label="右（相手側）のキャラ選択"></div>
+    <p class="mode-label">全スキル選べるよ（★技・◇条件系・+バフ系の全50種、S01〜S18を含む。左も右も6枠・テスト全解放）</p><div id="test-cmd-slot"></div>
+    <div class="row">
+      <label>シード <input type="number" id="test-seed" value="12345" style="width:110px" aria-label="テスト用シード値"></label>
+      <button class="gold" id="btn-test-fight">この組み合わせで試合</button>
+      <button id="btn-sim">作戦別シミュレーション(各200試合)</button>
+      <button id="btn-ab">作戦A/Bだけ比べる(同じシード・各200試合)</button>
+      <button id="btn-pose">ポーズ確認表(全キャラ)</button>
+      <span class="spacer"></span>
+      <button class="ghost" id="btn-test-close" aria-label="テストモードを閉じる">閉じる</button>
+    </div>
+    <div class="preview" id="sim-out" style="margin-top:10px">「作戦A/Bだけ比べる」は、同じ相手・同じ乱数の並びで作戦だけ変えて各200試合まわし、平均距離・接近/後退の回数・技を出した距離・噛みつきの回数で比べるよ。全構成のシミュレーションでも最後に同じA/Bが出るよ。</div>
+  </section>
+
+  <!-- 下部固定アクションバー(v159): 主要ボタンをスマホでも
+       スクロールなしで押せる位置に置く。中身は画面ごとにJSが入れ、
+       押すと元のボタンを押したのと同じ動作になる -->
+  <!-- v160: 固定バー付近の注意表示。作戦未選択で準備完了を押した時など、
+       理由が画面外(下の方)に出て無反応に見えるのを防ぐ -->
+  <div class="action-bar-notice hidden" id="action-bar-notice" role="alert"></div>
+  <nav class="action-bar hidden" id="action-bar" aria-label="主要操作"></nav>
+
+
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("btn-test-restart");
+  if(!btn) return;
+  btn.addEventListener("click",function(){
+    btn.disabled=true;
+    btn.textContent="↻ 再起動しているよ…";
+    /* 再起動後は下の方ではなく、ゲーム画面のある一番上から始める */
+    try{ window.history.scrollRestoration="manual"; }catch(e){}
+    window.scrollTo(0,0);
+    window.location.reload();
+  });
+})();
+</script>
+<!-- 本体JS: DOM要素がすべて組み上がった後のbody末尾で、core→uiの順に
+     実行する。単一HTMLへ書き出してインライン化されてもこの位置なら
+     初期化がDOMより先に走らない(v138修正。headへ戻さないこと) -->
+<script>
+/* v275軽量化: story/minigame/p2pは入口で遅延読込する。
+   読込中は表示を出し、失敗したら再試行ボタンを出す(無反応にしない) */
+window.__lazyLoaded={}; window.__lazyPromises={};
+window.__loadLazy=function(name){
+  if(window.__lazyLoaded[name]) return Promise.resolve();
+  if(window.__lazyPromises[name]) return window.__lazyPromises[name];
+  var FILES={story:["assets/story-v275.css","assets/story-v275.js","ストーリー"],
+    minigame:["assets/minigame-v275.css","assets/minigame-v275.js","ミニゲーム"],
+    p2p:["assets/p2p-v275.css","assets/p2p-v275.js","友人対戦（P2P通信）"]};
+  var f=FILES[name]; if(!f) return Promise.reject(new Error(name));
+  var box=document.getElementById("lazy-loading");
+  if(!box){ box=document.createElement("div"); box.id="lazy-loading";
+    box.setAttribute("role","status");
+    box.style.cssText="position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;background:#0a1a3d;border:3px solid #3a55a0;box-shadow:4px 4px 0 #000;padding:14px 18px;font:700 14px/1.6 DotGothic16,monospace;color:#c7d4f5;text-align:center;max-width:92vw";
+    document.body.appendChild(box); }
+  box.style.display="block";
+  box.textContent=f[2]+"を読み込んでいるよ…";
+  var css=new Promise(function(res,rej){
+    var l=document.createElement("link"); l.rel="stylesheet"; l.href=f[0];
+    l.onload=res; l.onerror=rej; document.head.appendChild(l); });
+  var js=new Promise(function(res,rej){
+    var sc=document.createElement("script"); sc.src=f[1];
+    sc.onload=res; sc.onerror=rej; document.body.appendChild(sc); });
+  var p=Promise.all([css,js]).then(function(){
+    window.__lazyLoaded[name]=true; box.style.display="none";
+  }).catch(function(err){
+    delete window.__lazyPromises[name];
+    box.innerHTML="";
+    var msg=document.createElement("div");
+    msg.textContent=f[2]+"を読み込めなかったよ。回線を確認してね。";
+    var btn=document.createElement("button");
+    btn.textContent="もう一度読み込む";
+    btn.style.cssText="margin-top:8px;padding:8px 16px;font:inherit;cursor:pointer";
+    btn.onclick=function(){ window.__loadLazy(name); };
+    var close=document.createElement("button");
+    close.textContent="閉じる";
+    close.style.cssText="margin:8px 0 0 8px;padding:8px 16px;font:inherit;cursor:pointer";
+    close.onclick=function(){ box.style.display="none"; };
+    box.appendChild(msg); box.appendChild(btn); box.appendChild(close);
+    throw err;
+  });
+  window.__lazyPromises[name]=p;
+  return p;
+};
+document.addEventListener("click",function(e){
+  var t=e.target, b=t&&t.closest?t.closest("button"):null;
+  if(!b) return;
+  var id=b.id;
+  if(id==="btn-story-free"&&!window.__lazyLoaded.story){
+    e.preventDefault(); e.stopPropagation();
+    var f=document.getElementById("btn-menu-free"); if(f)f.click(); return; }
+  if(id==="btn-title-menu"&&!window.__lazyLoaded.story){
+    e.preventDefault(); e.stopPropagation();
+    var m=document.getElementById("btn-title-start"); if(m)m.click(); return; }
+  var mod=/^(btn-story-(meet|challenge|restart)|btn-menu-(meet|challenge|restart))$/.test(id)
+    ?"story":id==="btn-p2p-flag"?"p2p":null;
+  if(!mod||window.__lazyLoaded[mod]) return;
+  e.preventDefault(); e.stopPropagation();
+  window.__loadLazy(mod).then(function(){
+    var real=document.getElementById(id); if(real) real.click();
+  }).catch(function(){});
+},true);
+/* ストーリー進行中の人だけ、アイドル時に先に読んで
+   「つづきから/始めから」表示をタイトルへ出す */
+try{
+  if(localStorage.getItem("muse-story-v246")){
+    var idle=window.requestIdleCallback||function(fn){setTimeout(fn,2500);};
+    idle(function(){ window.__loadLazy("story").catch(function(){}); },
+      {timeout:6000});
+  }
+}catch(e){}
+</script>
+<script src="assets/game-core-v275.js"></script>
+<script src="assets/game-ui-v275.js"></script>
+<script src="assets/battle-v275.js"></script>
+<script src="assets/battle-ui-v275.js"></script>
+<script src="assets/story-skills-v275.js"></script>
+<script src="assets/tempo-v275.js"></script>
+</body>
+</html>
