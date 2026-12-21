@@ -1,4 +1,4 @@
-# Museオートバトル v275
+# Museオートバトル v297
 
 GitHub Pages公開用。画像・音声は `.b64` テキストとして収録し、`sw.js`（Service Worker）がブラウザ上で元の形式に戻して配信します。
 
