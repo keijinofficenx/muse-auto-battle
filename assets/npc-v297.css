@@ -1,0 +1,32 @@
+/* v297 サブモードNPC層（ヨルノスケ基準カートゥーン12人）。絵の差し替えは npc-portraits-v297.png（512×384・4列×3行）を同じ並びで置き換えるだけ。並びの正は npc-v297.js の NPC_SHEET.order。戦闘には出ない住人たちの小さな会話カード。
+   共通テキストボックス方針: 1枚だけ、控えめ、タップで次のセリフ。 */
+.npc296{
+  display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+  margin:8px 0;padding:8px 10px;text-align:left;cursor:pointer;
+  background:#101b38;color:#fff9df;
+  border:2px solid #253963;border-radius:10px;box-shadow:0 3px 0 #060b1d;
+  font:inherit;
+}
+.npc296:active{transform:translateY(2px);box-shadow:0 1px 0 #060b1d}
+.npc296-face{
+  flex:none;width:64px;height:64px;border-radius:8px;
+  border:2px solid #060b1d;background-color:#101b38;
+  background-image:url(npc-portraits-v297.png);
+  background-size:400% 300%;background-repeat:no-repeat;
+  image-rendering:pixelated;
+}
+.npc296-main{flex:1;min-width:0}
+.npc296-name{display:block;font-size:14px;font-weight:900;color:#ffda53;
+  overflow-wrap:anywhere}
+.npc296-name small{font-size:11px;font-weight:700;color:#9fb4e8;margin-left:6px}
+.npc296-line{display:block;font-size:13px;line-height:1.45;margin-top:2px;
+  overflow-wrap:anywhere}
+.npc296-hint{flex:none;font-size:10px;color:#9fb4e8;align-self:flex-end}
+#home277 .npc296{grid-column:1/-1;margin:0}
+#scr-result .npc296{margin:6px 0}
+.sheet277 .npc296{margin:8px 0}
+#scr-story .npc296{flex:none;margin:8px 0 0}
+#stage-overlay .npc296{margin:0 0 8px;flex:none}
+/* 結果は2枚並ぶので少し詰めて、再戦ボタンが隠れにくいようにする */
+body[data-screen="scr-result"] #stage-overlay .npc296{padding:6px 8px;margin:0 0 6px}
+body[data-screen="scr-result"] #stage-overlay .npc296-face{width:48px;height:48px}
