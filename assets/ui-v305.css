@@ -1,0 +1,548 @@
+/* ============================================================
+   v277 UI刷新層「月あかり杯・ホームと試合操作領域」
+   指示書 Muse_UI.txt §1〜§4 準拠。既存ロジック・セーブ・
+   判定には触れず、配置・配色・遷移の見せ方だけを組み替える。
+   土台 #101B38 / 操作面 #253963 / 本文 #FFF9DF /
+   すぐ対戦の黄色 #FFDA53 / 物語ベリー #953457 /
+   挑戦深青緑 #12606A / 選択中ミント #74EDDF
+   ============================================================ */
+:root{
+  --bg:#101B38;--bg2:#16234a;--panel:#1b2a56;--panel2:#253963;
+  --ink:#FFF9DF;--sub:#c3cfee;--line:#3d5291;
+  --moon:#FFDA53;--mint:#74EDDF;--berry:#953457;--deepteal:#12606A;
+  --green:#3fe06a;--red:#ff5d6c;--blue:#4dc3ff;
+}
+html,body{height:100%}
+body{
+  margin:0;padding:0;overflow:hidden;background:#0a1229;color:var(--ink);
+}
+.wrap{
+  height:100dvh;max-width:880px;margin:0 auto;display:flex;
+  flex-direction:column;gap:6px;box-sizing:border-box;
+  padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:linear-gradient(180deg,#101B38 0%,#0d1734 70%,#0a1229 100%);
+}
+button{min-height:48px}
+button:focus-visible,label.file-pick:focus-within{
+  outline:3px solid var(--mint);outline-offset:2px}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:2px solid var(--line);color:var(--ink)}
+.wrap>.panel{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  margin-top:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.friend-banner,.sheet-gate{flex:none;margin-top:0}
+
+/* ---- 上端バー: 大会名・画面名・設定（版/再起動は設定の中へ） ---- */
+.shell-bar{
+  flex:none;display:flex!important;align-items:center;gap:10px;min-height:48px;
+  margin:0;padding:2px 4px;background:transparent;border:none;
+  border-bottom:2px solid rgba(61,82,145,.55)}
+.shell-cup{order:0;font-size:19px;font-weight:900;color:var(--moon);
+  white-space:nowrap;letter-spacing:.03em}
+.shell-screen{order:1;flex:none;display:block!important;font-size:15px;
+  font-weight:800;color:var(--ink);white-space:nowrap;max-width:none}
+.shell-steps,#btn-test-restart{display:none!important}
+#game-version{
+  order:2;flex:none;position:static!important;margin-left:0!important;display:inline-block!important;font-size:12px;font-weight:800;
+  color:var(--ink);background:var(--panel2);border:2px solid rgba(61,82,145,.8);
+  border-radius:999px;padding:2px 9px;white-space:nowrap}
+#shell277-settings{
+  order:3;margin-left:auto!important;flex:none;min-height:48px;min-width:76px;padding:6px 16px;
+  background:transparent;border:2px solid transparent;box-shadow:none;
+  color:var(--ink);font-size:16px;font-weight:800}
+#shell277-settings:active{background:var(--panel2)}
+body[data-screen="scr-battle"] .shell-bar{display:none!important}
+
+/* ---- ステージ: 残り高さを全部使い、画は切らずに収める ---- */
+.stage{
+  flex:1 1 auto;min-height:0;width:100%;margin:0;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:2px solid #060b1d;background:
+    radial-gradient(120% 70% at 50% 0%,#1d2c5e 0%,#101B38 55%,#0b142f 100%);
+  box-shadow:none;overflow:hidden}
+#cv{flex:none;margin:auto;width:auto;height:auto;aspect-ratio:auto;
+  object-fit:contain;background:transparent}
+body[data-screen="scr-battle"] .stage{justify-content:center}
+body[data-screen="scr-battle"] .stage>#cv{
+  aspect-ratio:384/288;object-fit:cover;object-position:top center}
+body[data-screen="scr-title"] .stage>#cv{margin-bottom:0}
+body[data-screen="scr-title"] .stage{border-color:transparent;
+  background:transparent}
+.title-story-row{display:none!important}
+body[data-screen="scr-title"] .stage-overlay{display:none!important}
+
+/* 枠内オーバーレイが主操作の画面では下パネルの重複を出さない */
+#scr-title,#scr-menu,#scr-mode,#scr-matchup,#scr-cmd,#scr-battle,
+#scr-score,#scr-request,#scr-cup,#scr-prophecy,#scr-shop,
+#scr-workshop,#scr-hometime,#scr-versus{display:none!important}
+#scr-result{display:none!important}
+#scr-result.detail-open{display:block!important;flex:0 1 46%}
+body[data-screen="scr-home"] .stage{flex:0 1 44%;min-height:230px}
+body[data-screen="scr-home"] #scr-home{flex:1 1 auto}
+body[data-screen="scr-rogue"] #scr-rogue{flex:0 1 50%}
+body[data-screen="scr-minigame"] .stage,
+body[data-screen="scr-story"] .stage{display:none}
+body[data-screen="scr-minigame"] #scr-minigame,
+body[data-screen="scr-story"] #scr-story{flex:1 1 auto;overflow-y:auto}
+body.p2p-open .stage{flex:0 1 30%;min-height:170px}
+body.p2p-open #scr-p2p{flex:1 1 auto;overflow-y:auto}
+
+/* ============================================================
+   ホーム（scr-title）
+   ============================================================ */
+#home277{display:none}
+body[data-screen="scr-title"] #home277{
+  flex:none;display:flex;flex-direction:column;gap:8px;
+  width:min(720px,100%);margin:0 auto}
+#home277 button{
+  display:flex;align-items:center;gap:10px;text-align:left;
+  border:2px solid #060b1d;border-radius:10px;box-shadow:0 3px 0 #060b1d;
+  padding:8px 16px;color:var(--ink);background:var(--panel2);
+  transition:transform .1s ease,filter .1s ease}
+#home277 button:active{transform:translateY(2px);box-shadow:0 1px 0 #060b1d}
+#home277 .h277-main{font-size:19px;font-weight:900;white-space:nowrap}
+#home277 small{display:block;font-size:13px;font-weight:700;opacity:.88;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home277-quick{
+  min-height:68px;background:var(--moon)!important;color:#231a00!important;
+  flex-wrap:wrap;align-content:center}
+#home277-quick .h277-main{font-size:24px}
+#home277-quick small{flex:1 1 100%;order:3;font-size:14px}
+#home277-quick .h277-arrow{margin-left:auto;font-size:20px}
+.h277-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.h277-row2 button{min-height:62px;flex-direction:column;
+  align-items:flex-start;justify-content:center;gap:2px}
+#home277-story{background:var(--berry)!important}
+#home277-challenge{background:var(--deepteal)!important}
+#home277-versus{min-height:56px;flex-wrap:wrap;align-content:center}
+#home277-versus small{flex:1 1 100%;order:3}
+#home277-versus .h277-arrow{margin-left:auto;font-size:22px}
+.h277-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  border-top:2px solid rgba(61,82,145,.55);padding-top:8px}
+.h277-nav button{
+  justify-content:center;min-height:52px;background:transparent!important;
+  border-color:transparent!important;box-shadow:none!important;
+  font-size:16px;font-weight:800;padding:6px 2px!important}
+.h277-nav button[aria-current="page"]{color:var(--moon)}
+.h277-nav button:active{background:var(--panel2)!important;transform:none}
+@media (max-height:700px){
+  #home277-quick{min-height:60px}
+  #home277-quick .h277-main{font-size:21px}
+  .h277-row2 button{min-height:54px}
+  #home277-versus{min-height:50px}
+  .h277-nav button{min-height:48px}
+  #home277{gap:6px}
+  .h277-nav{padding-top:6px}
+}
+@media (max-width:380px){
+  #home277 .h277-main{font-size:17px}
+  #home277-quick .h277-main{font-size:21px}
+  #home277 small{font-size:12px}
+}
+
+/* ============================================================
+   シート（物語/挑戦/友人戦/相棒/遊び方/設定/購入確認）
+   ============================================================ */
+.sheet277-backdrop{
+  position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;
+  justify-content:center;background:rgba(3,6,20,.72)}
+.sheet277{
+  width:min(640px,100%);max-height:88dvh;overflow-y:auto;
+  background:linear-gradient(180deg,#1d2c5e,#141f45);
+  border:2px solid var(--line);border-bottom:none;border-radius:14px 14px 0 0;
+  padding:10px 12px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  box-shadow:0 -6px 0 rgba(0,0,0,.45);color:var(--ink)}
+.sheet277-head{display:flex;align-items:center;gap:10px;
+  border-bottom:2px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+.sheet277-back{min-height:48px;min-width:96px;background:transparent;
+  border:2px solid var(--line);box-shadow:none;color:var(--ink);
+  font-weight:800;border-radius:8px}
+.sheet277-title{font-size:20px;font-weight:900;color:var(--moon)}
+.sheet277-list{display:flex;flex-direction:column;gap:8px}
+.sheet277-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet277-item{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  gap:2px;min-height:64px;width:100%;text-align:left;padding:10px 14px;
+  background:var(--panel2);border:2px solid #060b1d;border-radius:10px;
+  box-shadow:0 3px 0 #060b1d;color:var(--ink);font-size:17px;font-weight:900}
+.sheet277-item small{font-size:12.5px;font-weight:700;color:var(--sub);
+  line-height:1.45}
+.sheet277-item:active{transform:translateY(2px);box-shadow:0 1px 0 #060b1d}
+.sheet277-item.berry{background:var(--berry)}
+.sheet277-item.teal{background:var(--deepteal)}
+.sheet277-item.yellow{background:var(--moon);color:#231a00}
+.sheet277-item.yellow small{color:#5c4a00}
+.sheet277-item.danger{background:#2a0f1c;border-color:var(--red);color:#ffb3ba}
+.sheet277-note{font-size:13.5px;line-height:1.65;color:var(--sub);margin:8px 2px}
+.sheet277-note b{color:var(--ink)}
+.sheet277-status{font-size:13.5px;line-height:1.6;color:#ffe9a3;
+  background:#0e1838;border:1.5px solid var(--line);border-radius:8px;
+  padding:9px 12px;margin-top:8px;overflow-wrap:anywhere}
+.sheet277-status:empty{display:none}
+label.sheet277-item{position:relative;cursor:pointer}
+label.sheet277-item input[type="file"]{
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media (max-width:420px){
+  .sheet277-grid{grid-template-columns:1fr 1fr}
+  .sheet277-item{font-size:15.5px;padding:9px 11px}
+}
+
+/* ============================================================
+   試合: HP/時計(canvas上帯)→伸縮競技場→セリフ→予約行→
+   命令3つ→必殺/サポート→条件帯→補助操作。主操作は常に見える
+   ============================================================ */
+body[data-screen="scr-battle"]{padding-bottom:0}
+body[data-screen="scr-battle"] .wrap{padding-top:4px}
+body[data-screen="scr-battle"] .pad-deck{
+  flex:none!important;width:100%;height:auto;display:grid;gap:5px;
+  grid-template-rows:auto 36px 72px 54px 30px 48px;
+  padding:6px 12px 2px;border-top:none;background:transparent;
+  box-shadow:none}
+body[data-screen="scr-battle"] .pad-deck.versus{
+  grid-template-rows:auto 36px 118px 54px 30px 48px}
+body[data-screen="scr-battle"] .pad-deck .dlg255-wrap{
+  margin:0;padding:0;display:flex;justify-content:center}
+body[data-screen="scr-battle"] .pad-deck #dlg255{
+  width:auto;height:42px;aspect-ratio:384/56;max-width:100%}
+body[data-screen="scr-battle"] .pad-deck .info255{padding:0;display:flex}
+body[data-screen="scr-battle"] .pad-deck .cmd255-bar{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  margin:0;padding:2px 8px;font-size:13px;font-weight:800;
+  background:var(--panel2);border:2px solid var(--line);border-radius:8px;
+  color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-screen="scr-battle"] .pad-deck .cheer-row{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  padding:0;border:none;background:none}
+body[data-screen="scr-battle"] .pad-deck .cheer-btn.cmd255{
+  min-height:72px;height:100%;border-radius:10px;border:3px solid #060b1d;
+  box-shadow:0 3px 0 #060b1d;padding:16px 4px 4px}
+body[data-screen="scr-battle"] .pad-deck.versus .cheer-btn.cmd255{
+  min-height:56px;padding-top:14px}
+.cheer-btn.cmd255 .cmd255-main{font-size:19px}
+.cheer-btn.cmd255 small{font-size:12px}
+body[data-screen="scr-battle"] .pad-deck .manual255{
+  display:flex;gap:8px;padding:0}
+body[data-screen="scr-battle"] .pad-deck .manual255 #btn-special-0,
+body[data-screen="scr-battle"] .pad-deck .manual255 #btn-special-1{
+  flex:1.25 1 0;min-height:54px;border-radius:10px;
+  background:linear-gradient(180deg,#7b4fd0,#55339e);color:#fff}
+body[data-screen="scr-battle"] .pad-deck .manual255 #btn-special-0 small,
+body[data-screen="scr-battle"] .pad-deck .manual255 #btn-special-1 small{
+  color:#e6dcff}
+body[data-screen="scr-battle"] .pad-deck .manual255 #btn-special-0.is-off,
+body[data-screen="scr-battle"] .pad-deck .manual255 #btn-special-1.is-off{
+  background:linear-gradient(180deg,#3a3f6e,#2a2e52);color:#cfd6f5}
+body[data-screen="scr-battle"] .pad-deck .manual255 #support-row{
+  flex:1 1 0;display:grid;gap:8px}
+body[data-screen="scr-battle"] .pad-deck .manual255 .support-btn{
+  height:54px;min-height:54px;border-radius:10px;
+  background:linear-gradient(180deg,#1d7a72,#12606A);color:#eafffb}
+body[data-screen="scr-battle"] .pad-deck .cmd255-strip{
+  margin:0;padding:2px 6px;display:flex;flex-wrap:nowrap;gap:6px;
+  align-items:stretch;background:rgba(14,24,56,.85);
+  border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+body[data-screen="scr-battle"] .pad-deck .chip255{
+  flex:1 1 0;min-width:0;min-height:0;padding:2px 6px;font-size:11px;
+  background:transparent;border:none;justify-content:center}
+body[data-screen="scr-battle"] .pad-deck .chip255 b{font-size:11.5px}
+body[data-screen="scr-battle"] .pad-deck .chip255-ct,
+body[data-screen="scr-battle"] .pad-deck .chip255-bar{display:none}
+body[data-screen="scr-battle"] .pad-deck .strip255-none,
+body[data-screen="scr-battle"] .pad-deck .strip255-prev{
+  align-self:center;font-size:11.5px;color:var(--sub)}
+body[data-screen="scr-battle"] .battle-controls{
+  position:static;display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch;
+  background:rgba(10,16,40,.85);border:none;border-radius:8px;padding:0}
+body[data-screen="scr-battle"] .battle-controls .chip{
+  flex:1 1 auto;min-width:0;justify-content:center;font-size:12.5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:transparent;border:none;color:var(--sub)}
+body[data-screen="scr-battle"] .battle-controls .spacer{display:none}
+body[data-screen="scr-battle"] .battle-controls>button{
+  flex:1 1 0;min-width:0;min-height:48px;background:transparent;
+  border:2px solid transparent;box-shadow:none;color:var(--ink);
+  font-size:15px;font-weight:800;padding:4px 2px}
+body[data-screen="scr-battle"] .battle-controls>button:active{
+  background:var(--panel2)}
+body[data-screen="scr-battle"] .pad-deck .battle-log-fold{
+  flex:1 1 0;min-width:0;height:48px;min-height:48px;margin:0;padding:0;
+  border:none;background:transparent;position:relative;overflow:visible}
+body[data-screen="scr-battle"] .pad-deck .battle-log-fold>summary{
+  height:48px;min-height:48px;display:flex;align-items:center;
+  justify-content:center;font-size:15px;font-weight:800;color:var(--ink);
+  list-style:none;cursor:pointer}
+body[data-screen="scr-battle"] .pad-deck .battle-log-fold[open] .log255-body{
+  position:absolute;left:auto;right:0;bottom:calc(100% + 6px);
+  width:min(420px,86vw);max-height:min(38dvh,300px);overflow-y:auto;z-index:30;
+  padding:8px;background:#101736;border:2px solid var(--moon);border-radius:8px}
+body[data-screen="scr-battle"] .rogue-item-row{
+  display:flex;gap:8px;flex-wrap:wrap}
+body[data-screen="scr-battle"] .rogue-item-row.hidden{display:none}
+@media (min-height:800px){
+  body[data-screen="scr-battle"] .pad-deck{
+    grid-template-rows:auto 44px 96px 68px 38px 56px;gap:8px}
+  body[data-screen="scr-battle"] .pad-deck #dlg255{height:56px}
+  body[data-screen="scr-battle"] .pad-deck .cheer-btn.cmd255{min-height:96px}
+  body[data-screen="scr-battle"] .pad-deck .manual255 #btn-special-0,
+  body[data-screen="scr-battle"] .pad-deck .manual255 .support-btn{
+    min-height:68px;height:68px}
+  .cheer-btn.cmd255 .cmd255-main{font-size:21px}
+}
+@media (max-height:620px){
+  body[data-screen="scr-battle"] .pad-deck{
+    grid-template-rows:auto 32px 64px 50px 26px 48px;gap:4px;padding-top:4px}
+  body[data-screen="scr-battle"] .pad-deck.versus{
+    grid-template-rows:auto 32px 104px 50px 26px 48px}
+  body[data-screen="scr-battle"] .pad-deck #dlg255{height:36px}
+  body[data-screen="scr-battle"] .pad-deck .cheer-btn.cmd255{
+    min-height:64px;padding-top:14px}
+  .cheer-btn.cmd255 .cmd255-main{font-size:17px}
+}
+/* 短い横画面: 競技場を左、操作を右へ */
+@media (orientation:landscape) and (max-height:520px){
+  body[data-screen="scr-battle"] .stage{flex-direction:row}
+  body[data-screen="scr-battle"] .pad-deck{
+    width:min(370px,46vw);height:100%;align-content:center;
+    grid-template-rows:auto 32px 62px 50px 26px 48px;gap:4px;
+    padding:4px 10px}
+  body[data-screen="scr-battle"] .pad-deck.versus{
+    grid-template-rows:auto 32px 100px 50px 26px 48px}
+  body[data-screen="scr-battle"] .pad-deck #dlg255{height:34px}
+  body[data-screen="scr-battle"] .pad-deck .cheer-btn.cmd255{min-height:62px}
+  .shell-bar{min-height:44px}
+  #home277{gap:6px}
+  body[data-screen="scr-title"] #home277{
+    display:grid;grid-template-columns:1.2fr 1fr;align-items:stretch}
+  #home277-quick{grid-row:span 2}
+  .h277-nav{grid-column:1/-1}
+}
+
+/* ============================================================
+   枠内オーバーレイ共通（メニュー/モード/作戦/結果/裏/工房/店）
+   ============================================================ */
+.stage-overlay{
+  background:linear-gradient(180deg,rgba(16,27,56,.97),rgba(11,19,43,.98));
+  color:var(--ink);padding:10px 12px;gap:8px}
+.stage-overlay .ov-head{min-height:48px;border-bottom:2px solid var(--line);
+  padding-bottom:6px}
+.stage-overlay .ov-head>button.ghost{
+  order:-1;min-height:48px;min-width:96px;border-radius:8px;
+  border:2px solid var(--line);color:var(--ink);font-size:15px}
+.stage-overlay .ov-title{font-size:21px;color:var(--moon)}
+.stage-overlay .ov-list button,.stage-overlay .ov-grid button{
+  min-height:56px;background:var(--panel2);border:2px solid #060b1d;
+  border-radius:10px;box-shadow:0 3px 0 #060b1d;color:var(--ink);
+  font-size:16.5px;text-align:left}
+.stage-overlay .ov-list button small{color:var(--sub);font-size:12px}
+.stage-overlay .ov-list button.primary,
+.mu-action button.mu-next,#ov-ready{
+  background:var(--moon)!important;color:#231a00!important;
+  border-color:#060b1d;font-weight:900}
+.stage-overlay .ov-list button.primary small{color:#5c4a00}
+.stage-overlay .ov-list button.gold{background:#2c4176;color:var(--ink)}
+.stage-overlay .ov-preview{background:rgba(14,24,56,.9);
+  border:2px solid var(--line);border-radius:10px;color:var(--ink)}
+.stage-overlay .ov-foot{border-top:2px solid var(--line);color:var(--sub)}
+@media (max-width:640px){
+  .stage-overlay .ov-body{grid-template-columns:1fr}
+  .stage-overlay .ov-preview{display:none}
+  .stage-overlay .ov-list button small{display:block}
+}
+.aux-sheet{background:linear-gradient(180deg,#1d2c5e,#141f45);
+  border-color:var(--line);border-radius:14px 14px 0 0}
+.aux-list button,.aux-list .file-pick{
+  min-height:60px;background:var(--panel2);border-radius:10px;color:var(--ink)}
+
+/* 作戦（matchup/cmd）: 2×2＋編成＋開始を一画面に */
+.mu-content{overflow-y:auto;min-height:0}
+.mu-plates .px-face-box{min-height:92px;background:rgba(14,24,56,.85);
+  border:2px solid var(--line);border-radius:10px}
+.mu-plates .px-face-box canvas{width:64px;height:64px}
+.mu-tac-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  grid-auto-rows:1fr}
+.mu-tac{position:relative;height:100%}
+.mu-tac .mu-check{position:absolute;top:6px;right:10px}
+.mu-tac .mu-rec{display:block;font-size:11px;color:var(--mint)}
+.cmd-set-line{display:none!important}
+.mu-first-guide{font-size:12px;line-height:1.5}
+.mu-tac{
+  min-height:72px;background:var(--panel2);border:3px solid #060b1d;
+  border-radius:10px;color:var(--ink);text-align:left;padding:10px 12px;
+  box-shadow:0 3px 0 #060b1d}
+.mu-tac b{font-size:16.5px;white-space:nowrap}
+.mu-tac small{color:var(--sub);font-size:12.5px}
+.mu-tac.on{
+  border-color:var(--mint);background:#0f3a3d;color:#eafffb;
+  box-shadow:inset 0 0 0 2px var(--mint),0 3px 0 #060b1d}
+.mu-tac.on small{color:#b9f5ec}
+.mu-tac .mu-check{color:var(--mint);font-size:20px;font-weight:900}
+.mu-partner-line{
+  display:flex;align-items:center;gap:8px;min-height:54px;
+  background:rgba(14,24,56,.85);border:2px solid var(--line);
+  border-radius:10px;padding:6px 10px;margin-top:8px;font-size:13.5px}
+.mu-partner-line>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.mu-partner-line button{min-height:48px;border-radius:8px;flex:none;
+  background:#2c4176;color:var(--ink);border:2px solid #060b1d;
+  font-weight:800;padding:6px 14px}
+.mu-action{padding-top:8px}
+.mu-action button.mu-next{min-height:64px;font-size:20px;border-radius:10px;
+  box-shadow:0 3px 0 #060b1d}
+.pose277-caption{
+  min-height:24px;margin:6px 2px 0;font-size:13.5px;font-weight:800;
+  color:var(--mint);text-align:center}
+@keyframes pose277-attack{0%{transform:translateX(0)}
+  40%{transform:translateX(16px) rotate(2deg)}100%{transform:translateX(0)}}
+@keyframes pose277-guard{0%{transform:translateX(0)}
+  40%{transform:translateX(-10px) scale(.96)}100%{transform:translateX(0)}}
+@keyframes pose277-distance{0%{transform:translateX(0)}
+  40%{transform:translateX(-20px)}100%{transform:translateX(0)}}
+@keyframes pose277-special{0%{transform:scaleY(1)}
+  40%{transform:scaleY(.88) translateY(6px)}100%{transform:scaleY(1)}}
+.stage-overlay[data-pose277="attack"] .mu-plates .px-face-box:first-child{
+  animation:pose277-attack .7s ease}
+.stage-overlay[data-pose277="guard"] .mu-plates .px-face-box:first-child{
+  animation:pose277-guard .7s ease}
+.stage-overlay[data-pose277="distance"] .mu-plates .px-face-box:first-child{
+  animation:pose277-distance .7s ease}
+.stage-overlay[data-pose277="special"] .mu-plates .px-face-box:first-child{
+  animation:pose277-special .8s ease}
+
+/* 結果: 勝敗→一場面→もう一戦/作戦を変える/ホーム */
+.mu-result-title{font-size:32px;font-weight:900;text-align:center;
+  color:var(--moon);margin:4px 0 8px}
+.mu-result-title.lose{color:#ffb3ba}
+.result-overlay .mu-note{
+  background:rgba(14,24,56,.85);border:2px solid var(--line);
+  border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.65}
+.result-overlay .mu-one-move{border-color:var(--mint);color:#eafffb}
+.result-main-actions button{
+  width:100%;min-height:68px;font-size:21px;border-radius:10px;
+  background:var(--moon)!important;color:#231a00!important;
+  border:2px solid #060b1d;box-shadow:0 3px 0 #060b1d;font-weight:900}
+.result-sub-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  margin-top:8px}
+.result-sub-actions button{
+  min-height:54px;border-radius:10px;background:var(--panel2);color:var(--ink);
+  border:2px solid #060b1d;box-shadow:0 3px 0 #060b1d;font-size:15px;
+  font-weight:800;padding:6px 4px}
+.result-sub-actions.has277{grid-template-columns:repeat(2,1fr)}
+
+/* 装備6枠: 上に6枠・中央候補スクロール・下に保存/取消 */
+.equip255{align-items:flex-end;padding:0;background:rgba(3,6,20,.72)}
+.equip255-box{
+  width:min(640px,100%);height:min(92dvh,860px);display:flex;
+  flex-direction:column;overflow:hidden;margin:0 auto;
+  background:linear-gradient(180deg,#1d2c5e,#141f45);color:var(--ink);
+  border:2px solid var(--line);border-bottom:none;border-radius:14px 14px 0 0;
+  padding:12px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.equip255-box h3{font-size:20px;color:var(--moon);margin:0 0 6px}
+.equip277-pool{flex:1 1 auto;min-height:0;overflow-y:auto;
+  overscroll-behavior:contain;padding-right:2px}
+.equip255-grid{flex:none}
+.equip255-slot{min-height:62px;padding:7px 9px;gap:2px;background:var(--panel2);
+  border:2px solid var(--line);border-radius:10px;color:var(--ink)}
+.equip255-slot.is-sel{border-color:var(--mint);
+  box-shadow:inset 0 0 0 2px var(--mint)}
+.equip255-chip{min-height:52px;background:#2c4176;border:2px solid var(--line);
+  border-radius:8px;color:var(--ink);font-size:13.5px}
+.equip255-chip.is-in{border-color:var(--mint)}
+.equip255-clear{min-height:50px;border-radius:8px;margin:10px 0 8px}
+#equip255-close{min-height:60px;width:100%;border-radius:10px;
+  background:var(--moon);color:#231a00;font-size:18px;font-weight:900}
+#equip255-cancel277{min-height:52px;width:100%;border-radius:10px;
+  margin-top:8px;background:transparent;border:2px solid var(--line);
+  color:var(--ink);font-weight:800;box-shadow:none}
+
+/* ショップ/工房/おうち/塔の枠内画面 */
+.shop-item{min-height:74px;background:var(--panel2);border-radius:10px;
+  border:2px solid #060b1d;color:var(--ink)}
+.ws-content,.shop-content{overflow-y:auto;min-height:0}
+.file-pick{min-height:56px;border-radius:10px}
+
+/* 物語・ミニゲーム */
+#scr-story{padding:8px}
+#story-stage{height:min(36dvh,300px)}
+#story-skip{min-height:48px}
+#story-loadbar button,#story-loadbar .file-pick{min-height:48px}
+#scr-minigame{padding:6px}
+
+/* ステータスシート */
+#scr-status.status-sheet{border-radius:12px;max-height:92dvh}
+#scr-status .row button{min-height:48px}
+
+/* 動き軽減 */
+@media (prefers-reduced-motion:reduce){
+  .stage-overlay[data-pose277] .mu-plates .px-face-box:first-child{
+    animation:none}
+  #home277 button,.sheet277-item{transition:none}
+}
+body.reduce-motion .stage-overlay[data-pose277] .mu-plates .px-face-box:first-child{
+  animation:none}
+
+.equip255-name{font-size:15px}
+.equip255-cmd{font-size:10.5px}
+
+body[data-screen="scr-battle"] .pad-deck.versus .cheer-row{
+  grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px) and (max-height:700px){
+  body[data-screen="scr-battle"] .pad-deck{height:auto}
+}
+body[data-screen="scr-battle"] .battle-controls .battle-log-fold>summary{
+  white-space:nowrap;font-size:14px;justify-content:center}
+body[data-screen="scr-battle"] .battle-controls .battle-label{
+  display:none}
+
+/* v278 アバター描画の崩れ防止: DOM側アバターcanvas/顔アップは
+   非整数倍率で表示されるため、pixelated(nearest-neighbor)の行・列落ちで
+   目や輪郭が崩れないよう補間表示にする。試合canvas(#cv)本体は
+   倍率を刻みに寄せた上で従来どおりpixelatedのまま */
+.fighter-card .fc-face,#status-face,#ws-hero-canvas,.ws-char canvas,
+.vs-plate-stage canvas,#home-hero-canvas,.px-face-box canvas,.shop-face,
+#dlg255,body[data-screen="scr-battle"] .pad-deck #dlg255{
+  image-rendering:auto}
+
+/* v284 実画面確認: 390px幅で作戦画面の見出し「テルシアン VS 照子v21」と
+   「相手・キャラ」ラベルが省略記号で切れないよう詰める（表示のみ）。
+   自由割り振り行は旧CSSのnowrap/ellipsisを打ち消し、ボタン幅も詰めて
+   「Lv.1 自由割り振り 0/2・種×0」が全文入るようにする */
+@media (max-width:430px){
+  .stage-overlay .ov-title{font-size:17px;letter-spacing:0;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:anywhere;line-height:1.25}
+  .row277-matchup>span{flex:0 1 auto;min-width:0;white-space:normal;
+    overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:13px}
+  .row277-matchup button{padding:6px 10px}
+  .mu-partner-line{gap:6px;padding:6px 8px}
+  .mu-partner-line>span{font-size:12px;line-height:1.35;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:anywhere}
+  .mu-partner-line button{min-width:0;padding:6px 10px;
+    white-space:nowrap}
+  .alloc-line>span{font-size:12px;letter-spacing:0}
+  .alloc-line button{flex:0 1 auto}
+  /* v300実画面確認: テルシャーン（武器なし）のような長い名前で
+     作戦画面の見出しと対戦カード名が省略記号で切れないよう、
+     折り返して全文を出す（表示のみ・ロジック不変） */
+  .stage-overlay .ov-head .ov-title{font-size:15px;max-width:none;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:anywhere;line-height:1.25}
+  .mu-plates .px-face-name{font-size:12px;padding:2px;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:anywhere;line-height:1.2}
+  /* v300実画面確認: 相手がテルシャーン（武器なし）の時、ホーム
+     「すぐ対戦」の小さい文字が省略記号で切れないよう折り返す */
+  #home277-quick small{font-size:13px;white-space:normal;
+    overflow:visible;text-overflow:clip;overflow-wrap:anywhere;
+    line-height:1.3}
+}
+#btn-speed{font-size:10.5px;padding-left:2px;padding-right:2px;letter-spacing:0}
+
+/* v300実画面確認: ショップ商品の説明文(small)が390px幅で省略記号で
+   切れないよう折り返して全文を出す（表示のみ・ロジック不変） */
+@media (max-width:430px){
+  body[data-screen="scr-shop"] #stage-overlay button small{
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:anywhere;line-height:1.35}
+}
+
+/* v300 画質: サブモードの自キャラ/顔は補間なし(サイズ不変) */
+#home-hero-canvas,.px-face-box canvas{image-rendering:pixelated}

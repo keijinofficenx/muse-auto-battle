@@ -1,0 +1,37 @@
+/* v305 静かな表示層: 文字チップを出さず、色と小さいマークで示す */
+.janken-chart{display:none !important}
+.janken-chip{display:none !important}
+/* 命令ボタン上の相性記号チップは廃止（相性は時計下の小さい三角形） */
+.cheer-btn.cmd255-imada::after,.cheer-btn.cmd255-kuzuse::after,.cheer-btn.cmd255-mamore::after{content:none !important}
+/* 体力ゲージ上の小さいマーク1つ（数値・文字なし） */
+.pikuta300-buffs{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,0)}
+.pikuta300-buff-pill{display:block;width:16px;height:16px;line-height:14px;text-align:center;
+  border:2px solid #141414;border-radius:50%;background:rgba(10,16,40,.9);
+  font-size:10px;font-weight:900}
+/* 体力ゲージのすぐ下・中央の小さい三角形の相性図 */
+.janken-triangle{position:absolute;z-index:6;pointer-events:none;transform:translateX(-50%);
+  width:34px;height:30px;opacity:.92}
+.janken-triangle svg{width:100%;height:100%;display:block}
+/* リザルト「今回の勝負の分かれ目」 */
+.pikuta300-turning{margin:8px 0 2px;padding:8px 12px;background:rgba(20,27,56,.9);
+  border:2px solid #c9a227;border-radius:10px;color:#dbe7ff;text-align:left}
+.pikuta300-turning b{display:block;color:#ffd93b;font-size:13px;font-weight:900;letter-spacing:1px;margin-bottom:3px}
+.pikuta300-turning p{margin:0;font-size:13px;font-weight:700;line-height:1.55}
+/* v305: 体力ゲージのすぐ下・左右にスキル＋命令状態。命令状態は切れるまで最前面。
+   左右の欄は中央の相性表と重ならない幅に抑える */
+.active255{z-index:30 !important;max-width:40%}
+.janken-triangle{z-index:29}
+.active255-chip{font-size:11px;padding:2px 7px;max-width:100%;box-sizing:border-box}
+/* 390px幅でも手アイコン＋名前がボタン内に収まる大きさ */
+body[data-screen="scr-battle"] .pad-deck .cheer-btn.cmd255 .cmd255-main{
+  font-size:18px;letter-spacing:-.04em;white-space:nowrap}
+/* リーチ札は帯の枠（overflow:hidden）で切れないよう内側右上に置く */
+body[data-screen="scr-battle"] .pad-deck .chip255-tag{top:1px;right:1px}
+/* v305: 簡素なじゃんけん手アイコン（絵文字廃止）。相性表は小さく淡く */
+.jk-hand{width:1.2em;height:1.2em;vertical-align:-.24em;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.janken-triangle{width:28px;height:25px;opacity:.6}
+.pikuta300-buff-pill{width:18px;height:18px;line-height:16px}
+.pikuta300-buff-pill .jk-hand{width:13px;height:13px;vertical-align:-2px}
+.active255-chip .jk-hand{width:13px;height:13px;vertical-align:-2px}
+.jk-hand .jk-fill{fill:currentColor;stroke:none}
+.janken-triangle .jk-fill{fill:#ff5d5d;stroke:none}

@@ -1,0 +1,40 @@
+/* growth-v305.css — E-4 成長体感の表示（v300新規）
+   既存のピクセルUI（濃紺地・DotGothic16）に合わせた控えめな行。
+   index.html head に <link rel="stylesheet" href="assets/growth-v305.css">
+   を1行足して有効化する。 */
+.growth300-summary {
+  margin: 8px 0;
+  padding: 8px 10px;
+  background: #0a1a3d;
+  border: 3px solid #3a55a0;
+  box-shadow: 4px 4px 0 #000;
+  color: #c7d4f5;
+  font: 700 12.5px/1.7 DotGothic16, monospace;
+  overflow-wrap: anywhere;
+}
+.growth300-line {
+  flex-basis: 100%;
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: rgba(10, 26, 61, 0.72);
+  border-left: 4px solid #3a55a0;
+  color: #c7d4f5;
+  font: 700 11.5px/1.65 DotGothic16, monospace;
+  overflow-wrap: anywhere;
+}
+.growth300-plus {
+  color: #7ee787;
+}
+.growth300-ref {
+  display: block;
+  color: #8fa3d9;
+  font-size: 10.5px;
+}
+.growth300-note {
+  display: block;
+  color: #ffd93b;
+  font-size: 10.5px;
+}
+.growth300-summary .growth300-note {
+  color: #8fa3d9;
+}

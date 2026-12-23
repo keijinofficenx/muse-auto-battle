@@ -1,0 +1,39 @@
+/* v300 命令じゃんけん：相性表と判定チップ */
+.janken-chart{
+  flex:none;display:flex;align-items:center;gap:1px;
+  padding:2px 6px;margin-right:5px;
+  background:var(--panel2,#141b38);border:2px solid var(--line,#2a3560);border-radius:8px;
+  font-size:13px;font-weight:900;line-height:1;white-space:nowrap;
+}
+.janken-chart i{font-style:normal;color:#8fa3d9;font-size:11px;margin:0 1px}
+.janken-chip{
+  position:absolute;left:50%;top:64px;transform:translateX(-50%);
+  z-index:7;pointer-events:none;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:999px;
+  background:rgba(10,16,40,.88);border:2px solid #2a3560;
+  color:#dbe7ff;font-size:12px;font-weight:800;
+}
+.janken-chip.hidden{display:none}
+.janken-chip .jk-vs{color:#8fa3d9;font-size:11px}
+.janken-chip .jk-win{color:#7ee787}
+.janken-chip .jk-lose{color:#ff9d9d}
+.janken-chip .jk-draw{color:#c7d4f5}
+.janken-chip .jk-foe{color:#ffd9ec}
+@media (max-width:420px){
+  .janken-chart{font-size:12px;padding:2px 4px;margin-right:4px}
+  .janken-chip{font-size:11px;top:60px;padding:2px 8px}
+}
+/* v300 390px幅: 試合画面デッキの右端切れ修正(相性表追加後の実画面確認) */
+@media (max-width:480px){
+  body[data-screen="scr-battle"] .pad-deck{grid-template-columns:minmax(0,1fr);box-sizing:border-box}
+  body[data-screen="scr-battle"] .pad-deck>*{min-width:0;max-width:100%}
+  body[data-screen="scr-battle"] .pad-deck button{min-width:0}
+}
+@media (max-width:480px){
+  #info255{display:flex;align-items:center;min-width:0}
+  #info255>*:not(.janken-chart){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;text-align:left}
+}
+@media (max-width:480px){
+  #info255 #cmd255-bar{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;letter-spacing:-.02em;text-align:left;margin:0}
+}
