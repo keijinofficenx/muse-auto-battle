@@ -1,18 +1,17 @@
 <!doctype html>
 <html lang="ja">
-<head>
+<head><script src="assets/b64-fallback-v305.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>Museオートバトル v297「月あかり杯・最後の一席」</title>
-<script src="assets/b64-fallback-v297.js"></script>
+<title>Museオートバトル v305「月あかり杯・最後の一席」</title>
 <script>
 /* ゲームのバージョン表記(2026-12-12追加)。画面右上のバッジに表示する。
    【更新時の約束】このゲームを編集して新しい版を出すたびに、ここを
    artifactの版番号と一致させて+1すること(例: 次の更新では"v189")。
    表記はこの1か所だけを変えれば追従する。v134の次の版としてv135から開始 */
-window.GAME_VERSION="v297";
+window.GAME_VERSION="v305";
 </script>
 <script>
 /* 起動中表示(v157): 単一HTMLではシート/BGMのdata URLが大きく、
@@ -49,7 +48,7 @@ window.__bootAt=Date.now(); window.__uiReady=false; window.__bootTapId=null;
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- フォントCSSで最初の描画を止めない。届いたら差し替える -->
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet"></noscript>
+<noscript></noscript>
 <script>
 /* 高速化(2026-12-12): HTML全体の読み込み完了を待たず、主人公と
    保存済みの相手・写し身サポートのシート取得をheadで開始し、
@@ -190,18 +189,21 @@ window.__battleBgmUrl="assets/bgm-battle-180.mp3";
 window.__earlyBattleBgm=null;
 </script>
 <!-- 本体CSS/JSはassetsへ分けて並行ダウンロードする。
-     編集先(可読版): archive-v297-src/ の *-v297.js・css（UI刷新層は ui-v297.css/js）。配信はminify版。
-     story/minigame/p2pは遅延読込。battle-v297.js・battle-ui-v297.js・
-     story-skills-v297.js / tempo-v297.js。P2Pは機能フラグ既定OFF。
+     編集先(可読版): archive-v305-src/ の *-v305.js・css（UI刷新層は ui-v305.css/js）。配信はminify版。
+     story/minigame/p2pは遅延読込。battle-v305.js・battle-ui-v305.js・
+     story-skills-v305.js / tempo-v305.js。P2Pは機能フラグ既定OFF。
      旧版ファイルはarchive-v295/へ別保管(削除ではない)。
      形式の詳しい説明はassets/notes-format.htmlへ移し開いた時だけ読む。
      
      ファイル名に版数を入れるのは旧JS/CSSのキャッシュ対策。
      本体JSのscriptタグはbody末尾に置くこと(DOM構築後に実行) -->
-<link rel="stylesheet" href="assets/game-v297.css">
-<link rel="stylesheet" href="assets/battle-v297.css">
-<link rel="stylesheet" href="assets/ui-v297.css">
-<link rel="stylesheet" href="assets/npc-v297.css">
+<link rel="stylesheet" href="assets/game-v305.css">
+<link rel="stylesheet" href="assets/battle-v305.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/ui-v305.css">
+<link rel="stylesheet" href="assets/npc-v305.css">
+<link rel="stylesheet" href="assets/janken-v305.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/pikuta-v305.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/growth-v305.css" media="print" onload="this.media='all'">
 <!-- v276軽量化: story/minigame/p2pのCSS・JSはそのモード入口で
      遅延読込する(下の__loadLazy)。初期表示では読まない -->
 </head>
@@ -218,7 +220,7 @@ window.__earlyBattleBgm=null;
       <li data-step="2">対戦</li><li data-step="3">作戦</li>
       <li data-step="4">試合</li><li data-step="5">結果</li>
     </ol>
-    <span id="game-version" aria-label="ゲームのバージョン">v297</span>
+    <span id="game-version" aria-label="ゲームのバージョン">v305</span>
     <button class="ghost" id="btn-test-restart" aria-label="ゲームを再起動する（テスト版専用）。保存データは消えません">↻</button>
   </div>
   <script>
@@ -237,12 +239,12 @@ window.__earlyBattleBgm=null;
         <button class="support-btn" id="btn-partner-0" aria-label="サポート技を出す。ラウンド中1回、押した時に発動する">サポート<small>残り1回</small></button>
         <button class="support-btn hidden" id="btn-partner-1" aria-label="2Pのサポート技を出す。ラウンド中1回、押した時に発動する">2P サポート<small>残り1回</small></button>
       </div><div class="cheer-row" id="cheer-row" role="group" aria-label="命令3ボタン：いまだ、崩せ、守れ（ゲーム画面内）">
-        <button class="cheer-btn cheer-strike" id="btn-cheer-strike-0" aria-label="今だと応援する。相手の強攻撃が白く光る瞬間に近距離で押すとパリィもできる">今だ！<small>残り2回</small></button>
+        <button class="cheer-btn cheer-strike" id="btn-cheer-strike-0" aria-label="今だと応援する。相手の強攻撃が白く光る瞬間に近距離で押すとパリィもできる"><svg class="jk-hand" viewBox="0 0 24 24" aria-hidden="true"><g class="jk-fill"><rect x="6" y="5" width="3.2" height="8" rx="1.6"/><rect x="9.6" y="4" width="3.2" height="9" rx="1.6"/><rect x="13.2" y="4.6" width="3.2" height="8.4" rx="1.6"/><rect x="16.6" y="6" width="3" height="7" rx="1.5"/><rect x="5.4" y="11" width="14.4" height="10" rx="4.5"/><ellipse cx="5.6" cy="15.5" rx="2.4" ry="3.6" transform="rotate(18 5.6 15.5)"/></g></svg> いまだ！<small>残り2回</small></button>
         <button class="cheer-btn cheer-special" id="btn-special-0" aria-label="必殺を撃つ。ゲージ満タンで押せる">必殺！<small>あと100%</small></button>
-        <button class="cheer-btn cheer-guard" id="btn-cheer-guard-0" aria-label="守れと応援する。ガード構えになり、着弾直前に押すとジャストガードで相手に大きい隙ができる">守れ！<small>残り2回</small></button>
-        <button class="cheer-btn cheer-strike hidden" id="btn-cheer-strike-1" aria-label="2Pの今だ応援。相手の強攻撃が白く光る瞬間に近距離で押すとパリィもできる">2P 今だ！<small>残り2回</small></button>
+        <button class="cheer-btn cheer-guard" id="btn-cheer-guard-0" aria-label="守れと応援する。ガード構えになり、着弾直前に押すとジャストガードで相手に大きい隙ができる"><svg class="jk-hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V4M11 11V3M15 11V3M19 11V5"/><path d="M5 11h16v4a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/></svg> 守れ！<small>残り2回</small></button>
+        <button class="cheer-btn cheer-strike hidden" id="btn-cheer-strike-1" aria-label="2Pの今だ応援。相手の強攻撃が白く光る瞬間に近距離で押すとパリィもできる"><svg class="jk-hand" viewBox="0 0 24 24" aria-hidden="true"><g class="jk-fill"><rect x="6" y="5" width="3.2" height="8" rx="1.6"/><rect x="9.6" y="4" width="3.2" height="9" rx="1.6"/><rect x="13.2" y="4.6" width="3.2" height="8.4" rx="1.6"/><rect x="16.6" y="6" width="3" height="7" rx="1.5"/><rect x="5.4" y="11" width="14.4" height="10" rx="4.5"/><ellipse cx="5.6" cy="15.5" rx="2.4" ry="3.6" transform="rotate(18 5.6 15.5)"/></g></svg> 2P いまだ！<small>残り2回</small></button>
         <button class="cheer-btn cheer-special hidden" id="btn-special-1" aria-label="2Pの必殺を撃つ。ゲージ満タンで押せる">2P 必殺！<small>あと100%</small></button>
-        <button class="cheer-btn cheer-guard hidden" id="btn-cheer-guard-1" aria-label="2Pの守れ応援。ガード構えになり、着弾直前に押すとジャストガードで相手に大きい隙ができる">2P 守れ！<small>残り2回</small></button>
+        <button class="cheer-btn cheer-guard hidden" id="btn-cheer-guard-1" aria-label="2Pの守れ応援。ガード構えになり、着弾直前に押すとジャストガードで相手に大きい隙ができる"><svg class="jk-hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V4M11 11V3M15 11V3M19 11V5"/><path d="M5 11h16v4a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/></svg> 2P 守れ！<small>残り2回</small></button>
       </div><!-- v185 命令技: 応援の下段。相手スタン中は金色に光って強攻撃表示、パリィ可能な瞬間（白く光る間＋近距離）は命令技と「今だ！」の両方が光る --><div class="cmdmove-row" id="cmdmove-row" role="group" aria-label="命令技2個（ゲーム画面内）">
         <div class="cmdmove-status-row">
           <p class="cmdmove-status" id="cmdmove-status" role="status" aria-live="polite"></p>
@@ -350,7 +352,7 @@ window.__earlyBattleBgm=null;
       <div id="mg-topbar">
         <button class="iconbtn" id="mg-btn-menu" style="width:auto;padding:0 10px;font-size:14px" aria-label="ミニゲームを閉じてメニューへ戻る">◀ メニュー</button>
         <span id="mg-ver">月あかりミニバトル</span>
-        <span class="sp"><img id="mg-top-strat" src="assets/mini-icon-attack.png" alt="" hidden></span>
+        <span class="sp"><img loading="lazy" decoding="async" id="mg-top-strat" src="assets/mini-icon-attack.png" alt="" hidden></span>
         <button class="iconbtn" id="mg-btn-pause" hidden aria-label="一時停止"></button><span id="mg-pause-slot" aria-hidden="true"></span><span id="mg-streak" aria-label="試合情報"></span>
         <button class="iconbtn" id="mg-btn-sound" aria-label="音のオン・オフ" aria-pressed="true"></button>
       </div>
@@ -359,18 +361,18 @@ window.__earlyBattleBgm=null;
       <section class="screen on" id="mg-scr-strategy">
         <div id="mg-vs">
           <div class="fighter-card">
-            <img id="mg-vs-p-img" src="assets/mini-terushian-attack.png" alt="テルシアン">
-            <div class="nm">テルシアン</div>
+            <img loading="lazy" decoding="async" id="mg-vs-p-img" src="assets/mini-terushian-attack.png" alt="テルシアン">
+            <div class="nm" id="mg-vs-p-nm">テルシアン</div>
           </div>
           <div id="mg-vsmark">VS</div>
           <div class="fighter-card">
-            <img class="flip" src="assets/mini-teruko-attack.png" alt="照子">
-            <div class="nm">照子</div>
+            <img loading="lazy" decoding="async" class="flip" id="mg-vs-e-img" src="assets/mini-teruko-attack.png" alt="照子">
+            <div class="nm" id="mg-vs-e-nm">照子</div>
           </div>
         </div>
         <!-- セリフ: 共通1つ・常表示。ゲーム画面のすぐ下（画面ごとに位置を移す） -->
         <div id="mg-dialogue" aria-live="polite">
-          <img id="mg-dlg-face" src="assets/mini-terushian-face.png" alt="">
+          <img loading="lazy" decoding="async" id="mg-dlg-face" src="assets/mini-terushian-face.png" alt="">
           <div><div id="mg-dlg-name">テルシアン</div><div id="mg-dlg-text">作戦を決めたら出発！</div></div>
         </div>
         <div id="mg-strat-grid" role="radiogroup" aria-label="作戦"></div>
@@ -412,12 +414,12 @@ window.__earlyBattleBgm=null;
           <div class="stat-row self">
             <div class="stat-main">
               <div class="stat-head">
-                <span class="nm">テルシアン</span>
+                <span class="nm" id="mg-self-nm">テルシアン</span>
                 <span class="state" id="mg-player-state">構え</span>
               </div>
               <div class="bar"><i class="ghost" id="mg-hpg-p"></i><i id="mg-hp-p"></i></div>
               <div class="gauge-row">
-                <img class="gauge-ic" src="assets/mini-icon-special.png" alt="">
+                <img loading="lazy" decoding="async" class="gauge-ic" src="assets/mini-icon-special.png" alt="">
                 <div class="bar gauge" id="mg-gaugebox-p"><i id="mg-gauge-p"></i></div>
               </div>
             </div>
@@ -436,14 +438,14 @@ window.__earlyBattleBgm=null;
 
       <!-- 命令ボタン（下部・親指ゾーン） -->
       <div id="mg-controls">
-        <button class="bigbtn" id="mg-btn-start"><img id="mg-start-icon" src="assets/mini-icon-attack.png" alt=""><span id="mg-start-label">攻め重視で対戦 ▶</span></button>
+        <button class="bigbtn" id="mg-btn-start"><img loading="lazy" decoding="async" id="mg-start-icon" src="assets/mini-icon-attack.png" alt=""><span id="mg-start-label">攻め重視で対戦 ▶</span></button>
         <div id="mg-battle-btns" hidden>
-          <button class="act" id="mg-btn-now" aria-label="今だ！反撃" aria-keyshortcuts="1"><span class="fill" id="mg-cd-now-fill"></span><img class="aic" src="assets/mini-icon-attack.png" alt=""><span class="act-label">今だ！</span><span class="btn-pips" aria-hidden="true"><i></i><i></i><i></i></span></button>
-          <button class="act" id="mg-btn-guard" aria-label="守れ！ガード" aria-keyshortcuts="2"><span class="fill" id="mg-cd-guard-fill"></span><img class="aic" src="assets/mini-icon-guard.png" alt=""><span class="act-label">守れ！</span><span class="btn-pips" aria-hidden="true"><i></i><i></i><i></i></span></button>
-          <button class="act" id="mg-btn-special" aria-label="必殺（溜め中）" aria-keyshortcuts="3"><span class="fill" id="mg-special-fill"></span><img class="aic" src="assets/mini-icon-special.png" alt=""><span class="act-label" id="mg-special-label">必殺</span><small id="mg-special-pct">0%</small></button>
+          <button class="act" id="mg-btn-now" aria-label="今だ！反撃" aria-keyshortcuts="1"><span class="fill" id="mg-cd-now-fill"></span><img loading="lazy" decoding="async" class="aic" src="assets/mini-icon-attack.png" alt=""><span class="act-label">今だ！</span><span class="btn-pips" aria-hidden="true"><i></i><i></i><i></i></span></button>
+          <button class="act" id="mg-btn-guard" aria-label="守れ！ガード" aria-keyshortcuts="2"><span class="fill" id="mg-cd-guard-fill"></span><img loading="lazy" decoding="async" class="aic" src="assets/mini-icon-guard.png" alt=""><span class="act-label">守れ！</span><span class="btn-pips" aria-hidden="true"><i></i><i></i><i></i></span></button>
+          <button class="act" id="mg-btn-special" aria-label="必殺（溜め中）" aria-keyshortcuts="3"><span class="fill" id="mg-special-fill"></span><img loading="lazy" decoding="async" class="aic" src="assets/mini-icon-special.png" alt=""><span class="act-label" id="mg-special-label">必殺</span><small id="mg-special-pct">0%</small></button>
         </div>
         <div id="mg-result-btns" hidden>
-          <button class="bigbtn" id="mg-btn-rematch" style="font-size:29px"><img src="assets/mini-icon-attack.png" alt="" style="width:34px;height:34px">もう一戦</button>
+          <button class="bigbtn" id="mg-btn-rematch" style="font-size:29px"><img loading="lazy" decoding="async" src="assets/mini-icon-attack.png" alt="" style="width:34px;height:34px">もう一戦</button>
           <button class="subbtn" id="mg-btn-back">作戦を変える</button>
         </div>
       </div>
@@ -600,7 +602,7 @@ window.__earlyBattleBgm=null;
       <button class="small ghost" id="btn-ura-menu" aria-label="メニュー画面に戻る">◀ メニューへ</button></div>
     <h1 id="home-title" tabindex="-1">Museオートバトル</h1>
     <p class="lead" style="margin-bottom:0" id="home-lead">戦うのはテルシアン自身。あなたは<b>戦う前に作戦を託すだけ</b>。（テスト版: 主人公は下で変更できるよ。初期値はテルシアン）</p>
-    <p class="first-guide" id="first-guide"><b>遊び方 v297</b>　作戦を4つから1つ託すだけ（性格6割・作戦4割）。試合中は赤▲いまだ！・黄✕崩せ！・青■守れ！の3命令が基本で、三すくみはいまだ＞崩せ＞守れ＞いまだ。押すと予約されて少し後に反映されるよ（次の命令まで通常2.0秒、自キャラの攻撃が伸び切る瞬間に合わせたSYNCで1.4秒・PERFECTで0.9秒に短縮。予約中の連打でやり直しは不可、命令なしでも自律で戦う）。スキルは6枠自由装備（★技／◇条件／+バフ）で、★技（コマンド技）は小さな要素だよ。技ごとの条件（間合いが遠い、相手が攻撃中など）が揃うとリーチになり、指定された命令を1回打つと一度だけ発動するよ。発動後は条件が一度外れて再び揃うまで出ないよ。条件とリーチは必殺/サポートボタンの下の帯に小さく出て、自分の発動中スキルは戦闘フィールド左上に名前と残り時間が小さく出て、瞬間発動のスキルも「発動!」と短く光るよ。命令が実際に発動したらフィールド左上に「▲いまだ！発動!」と小さく出て、発動している間は自分のキャラが命令の色（いまだ=赤・崩せ=黄・守れ=青）に染まるよ（2P対戦では相手分が右上・相手キャラも染まる）。コマンド技の発動表記は小さな1行帯だよ。リーチ中は指定命令ボタンの色が少し濃くなって細い金枠が付くよ（強調は控えめ）。必殺とサポート/キョウメイは下のボタンで自分で撃てる。相手がスタンしたら▲いまだ！で専用追撃（1スタン1回）だよ。詳しくは下の「ルールの詳しい説明」へ。</p>
+    <p class="first-guide" id="first-guide"><b>遊び方 v305</b>　作戦を4つから1つ託すだけ（性格6割・作戦4割）。試合中は赤いまだ！（グー）・黄崩せ！（チョキ）・青守れ！（パー）の3命令が基本で、三すくみはいまだ＞崩せ＞守れ＞いまだで、相手の命令とぶつかるとじゃんけん判定になり、相手の命令に勝っている間は少し強くなるよ（相性は体力ゲージのすぐ下・中央の小さい三角形。命令中は自分も相手もキャラの色で分かるよ）。押すと予約されて少し後に反映されるよ（次の命令まで通常2.0秒、自キャラの攻撃が伸び切る瞬間に合わせたSYNCで1.4秒・PERFECTで0.9秒に短縮。予約中の連打でやり直しは不可、命令なしでも自律で戦う）。スキルは6枠自由装備（★技／◇条件／+バフ）で、★技（コマンド技）は小さな要素だよ。技ごとの条件（間合いが遠い、相手が攻撃中など）が揃うとリーチになり、指定された命令を1回打つと一度だけ発動するよ。発動後は条件が一度外れて再び揃うまで出ないよ。条件とリーチは必殺/サポートボタンの下の帯に小さく出て、発動中のスキルと今の命令状態は体力ゲージのすぐ下・左右にアイコン付きで出て、命令状態は切れるまで一番上に表示され続けるよ。命令中は自分も相手もキャラが命令の色（いまだ=赤・崩せ=黄・守れ=青）に染まるよ。リーチ中は指定命令ボタンの色が少し濃くなって細い金枠が付くよ（強調は控えめ）。必殺とサポート/キョウメイは下のボタンで自分で撃てる。相手がスタンしたらいまだ！（グー）で専用追撃（1スタン1回）だよ。詳しくは下の「ルールの詳しい説明」へ。</p>
     <!-- 初見導線の近道(v141): 開始ボタンがホーム下部にありスマホで
          探す問題への対策。既存btn-quickとまったく同じ動作で、
          相手に合わせたおすすめ作戦で即開始する。既存ボタンも残す -->
@@ -845,7 +847,7 @@ window.__earlyBattleBgm=null;
     </div>
     <div class="log" id="log" role="group" aria-label="試合実況（直近2行。重要な場面だけ読み上げます）"></div>
     </details><details class="fold battle-help-fold" style="margin-top:8px"><summary style="min-height:48px;font-size:13px">試合中の操作</summary>
-    <div class="foldbody">試合中の基本操作は赤▲いまだ！（前進・攻撃・追撃、崩しに強い）／黄✕崩せ！（フェイント・ガード崩し・掴み・スタン蓄積、防御に強い）／青■守れ！（ガード・間合い・反撃、攻撃に強い）の3命令だよ。三すくみはいまだ＞崩せ＞守れ＞いまだで、相性だけで勝敗は決まらないよ。命令は予約制で、押した瞬間に受け付けて少し後の共通の時点で反映されるよ。予約は1件まで、次の命令までは通常2.0秒で、シンクロ成功でSYNC1.4秒・PERFECT0.9秒に短縮されるよ。予約中の連打で判定のやり直しはできないよ。命令しなくてもMuseは自律で戦うし、必殺とサポート/キョウメイは下のボタンで自分で撃てるよ（相手CPUは自動）。自キャラの攻撃が伸び切る瞬間に合わせて押すとシンクロ判定で、±120msでSYNC（小強化）、±50msでPERFECT。シンクロ成功後はしばらく判定が休止になるよ。PERFECTの権利は1つだけ3秒有効で、いまだ＝次の攻撃が1.3倍の特殊強攻撃、守れ＝次の被弾を無効化するジャストガード（崩し・掴みに弱い）、崩せ＝次の崩しが強化されてガードを崩すよ。スキルは最大6枠の自由装備で、★技発動系／◇条件系（自動）／+バフ系（常時）。コマンド技は小さな要素で、技ごとに戦闘条件が1つあるよ（ロケット=間合いが遠い、バリア=相手が攻撃中、ビーム=間合いがとても遠い、魔法=相手がガード中、衝撃波=間合いが近い、雷撃=相手のスタン50以上、火炎=シンクロ成功から4秒以内、分身=相手が近い、煙幕=相手が近くで攻撃中、突進=間合いが中距離）。条件が揃うとリーチになり、指定された命令（技ごとに▲いまだ！／✕崩せ！／■守れ！のどれか1つ）を1回打つと一度だけ発動するよ。発動後は条件をリセットし、条件が一度外れて再び揃うまで発動できないよ（最短間隔6秒もあるよ）。複数リーチでも命令1回で出るのは1技だけだよ。条件とリーチは必殺/サポートボタンの下の帯に小さく出て、自分の発動中スキルは戦闘フィールド左上に名前と残り時間が小さく出て、瞬間発動のスキルも「発動!」と短く光るよ。命令が実際に発動したらフィールド左上に「▲いまだ！発動!」と小さく出るよ（2P対戦では相手分が右上）。コマンド技の発動表記は小さな1行帯だよ。リーチ中は指定命令ボタンの色が少し濃くなって細い金枠が付くよ（強調は控えめで、ボタンの位置と大きさは変わらない）。コマンド技はゲームを止めずにカットイン帯で知らせるよ。条件系スキルが発動したらテキストボックスに出て、発動中のスキルは自分の分がフィールド左上に、相手の分が右上に名前と残り時間が出るよ。同じ命令の連続は2回目まで小強化、3回目以降は効果が落ちるよ。リーチ技をPERFECTで打つと強化版の技になるよ。スタンはゲージ100で1.8秒。相手スタン中に▲いまだ！を押すと専用追撃（1スタン1回）で、予約が遅れても権利は保持されるよ。レベルはLv.1〜100で、基礎ステータスはAIの自動割り振り（合計Lv.1で100・Lv.100で1000）で直接変更できないよ。こっちで割り振れるのは基礎への追加分だけで、権利は1レベルごとに+2（Lv.100で200まで）。割り振りにはショップ購入かローグライクのクリア報酬で入手する「ふりわけの種」も必要で、種1個＋権利1で好きな1項目へ+1できるよ（集中も可・振り直し不可）。テストメニュー（作戦画面の詳細→テスト設定／テストモード）では、ショップ購入・所持に関係なく全命令技をセット選択して試合で使えるよ（保存には影響しない）。セリフのボックスは常表示で、発言がない時は空の枠のまま残るよ。判定の仕様と失敗理由は試合メニューの「判定」で見られるよ。画面タップ／EnterキーでVS・カウント・決着を飛ばせるよ。Escで一時停止・再開。棄権は2回押すと確定し、ランク残り・疲労・戦績は変わらないよ。「動き」ボタンで画面の揺れ・閃光・点滅・スローを控えめにできるよ。</div></details>
+    <div class="foldbody">試合中の基本操作は赤いまだ！（グー、前進・攻撃・追撃、崩しに強い）／黄崩せ！（チョキ、フェイント・ガード崩し・掴み・スタン蓄積、防御に強い）／青守れ！（パー、ガード・間合い・反撃、攻撃に強い）の3命令だよ。三すくみはいまだ＞崩せ＞守れ＞いまだで、相性だけで勝敗は決まらないよ。命令は予約制で、押した瞬間に受け付けて少し後の共通の時点で反映されるよ。予約は1件まで、次の命令までは通常2.0秒で、シンクロ成功でSYNC1.4秒・PERFECT0.9秒に短縮されるよ。予約中の連打で判定のやり直しはできないよ。命令しなくてもMuseは自律で戦うし、必殺とサポート/キョウメイは下のボタンで自分で撃てるよ（相手CPUは自動）。自キャラの攻撃が伸び切る瞬間に合わせて押すとシンクロ判定で、±120msでSYNC（小強化）、±50msでPERFECT。シンクロ成功後はしばらく判定が休止になるよ。PERFECTの権利は1つだけ3秒有効で、いまだ＝次の攻撃が1.3倍の特殊強攻撃、守れ＝次の被弾を無効化するジャストガード（崩し・掴みに弱い）、崩せ＝次の崩しが強化されてガードを崩すよ。スキルは最大6枠の自由装備で、★技発動系／◇条件系（自動）／+バフ系（常時）。コマンド技は小さな要素で、技ごとに戦闘条件が1つあるよ（ロケット=間合いが遠い、バリア=相手が攻撃中、ビーム=間合いがとても遠い、魔法=相手がガード中、衝撃波=間合いが近い、雷撃=相手のスタン50以上、火炎=シンクロ成功から4秒以内、分身=相手が近い、煙幕=相手が近くで攻撃中、突進=間合いが中距離）。条件が揃うとリーチになり、指定された命令（技ごとにいまだ！（グー）／崩せ！（チョキ）／守れ！（パー）のどれか1つ）を1回打つと一度だけ発動するよ。発動後は条件をリセットし、条件が一度外れて再び揃うまで発動できないよ（最短間隔6秒もあるよ）。複数リーチでも命令1回で出るのは1技だけだよ。条件とリーチは必殺/サポートボタンの下の帯に小さく出て、発動中のスキルと今の命令状態は体力ゲージのすぐ下・左右（左=自分・右=相手）に小さく出るよ（体力ゲージ上は小さいマーク1つだけ）。命令は自分も相手もキャラの色で分かるよ。リーチ中は指定命令ボタンの色が少し濃くなって細い金枠が付くよ（強調は控えめで、ボタンの位置と大きさは変わらない）。コマンド技はゲームを止めずにカットイン帯で知らせるよ。条件系スキルが発動したらテキストボックスに出て、発動中のスキルと命令状態は自分の分も相手の分も体力ゲージのすぐ下・左右に小さく出て、命令状態は切れるまで一番上に表示され続けるよ。同じ命令の連続は2回目まで小強化、3回目以降は効果が落ちるよ。リーチ技をPERFECTで打つと強化版の技になるよ。スタンはゲージ100で1.8秒。相手スタン中にいまだ！（グー）を押すと専用追撃（1スタン1回）で、予約が遅れても権利は保持されるよ。レベルはLv.1〜100で、基礎ステータスはAIの自動割り振り（合計Lv.1で100・Lv.100で1000）で直接変更できないよ。こっちで割り振れるのは基礎への追加分だけで、権利は1レベルごとに+2（Lv.100で200まで）。割り振りにはショップ購入かローグライクのクリア報酬で入手する「ふりわけの種」も必要で、種1個＋権利1で好きな1項目へ+1できるよ（集中も可・振り直し不可）。テストメニュー（作戦画面の詳細→テスト設定／テストモード）では、ショップ購入・所持に関係なく全命令技をセット選択して試合で使えるよ（保存には影響しない）。セリフのボックスは常表示で、発言がない時は空の枠のまま残るよ。判定の仕様と失敗理由は試合メニューの「判定」で見られるよ。画面タップ／EnterキーでVS・カウント・決着を飛ばせるよ。Escで一時停止・再開。棄権は2回押すと確定し、ランク残り・疲労・戦績は変わらないよ。「動き」ボタンで画面の揺れ・閃光・点滅・スローを控えめにできるよ。</div></details>
   </section>
 
   <!-- 結果 -->
@@ -964,9 +966,9 @@ window.__lazyLoaded={}; window.__lazyPromises={};
 window.__loadLazy=function(name){
   if(window.__lazyLoaded[name]) return Promise.resolve();
   if(window.__lazyPromises[name]) return window.__lazyPromises[name];
-  var FILES={story:["assets/story-v297.css","assets/story-v297.js","ストーリー"],
-    minigame:["assets/minigame-v297.css","assets/minigame-v297.js","ミニゲーム"],
-    p2p:["assets/p2p-v297.css","assets/p2p-v297.js","友人対戦（P2P通信）"]};
+  var FILES={story:["assets/story-v305.css","assets/story-v305.js","ストーリー"],
+    minigame:["assets/minigame-v305.css","assets/minigame-v305.js","ミニゲーム"],
+    p2p:["assets/p2p-v305.css","assets/p2p-v305.js","友人対戦（P2P通信）"]};
   var f=FILES[name]; if(!f) return Promise.reject(new Error(name));
   var box=document.getElementById("lazy-loading");
   if(!box){ box=document.createElement("div"); box.id="lazy-loading";
@@ -1033,13 +1035,18 @@ try{
   }
 }catch(e){}
 </script>
-<script src="assets/game-core-v297.js"></script>
-<script src="assets/game-ui-v297.js"></script>
-<script src="assets/battle-v297.js"></script>
-<script src="assets/battle-ui-v297.js"></script>
-<script src="assets/story-skills-v297.js"></script>
-<script src="assets/tempo-v297.js"></script>
-<script src="assets/ui-v297.js"></script>
-<script src="assets/npc-v297.js"></script>
+<script src="assets/game-core-v305.js"></script>
+<script src="assets/game-ui-v305.js"></script>
+<script src="assets/battle-v305.js"></script>
+<script src="assets/battle-ui-v305.js"></script>
+<script src="assets/janken-v305.js"></script>
+<script src="assets/story-skills-v305.js"></script>
+<script src="assets/tempo-v305.js"></script>
+<script src="assets/ui-v305.js"></script>
+<script src="assets/npc-v305.js"></script>
+<script src="assets/pikuta-v305.js"></script>
+<script src="assets/growth-v305.js"></script>
+<script src="assets/lazyload-v305.js"></script>
+<script src="assets/miniaudio-v305.js"></script>
 </body>
 </html>
