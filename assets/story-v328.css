@@ -1,0 +1,541 @@
+#scr-story{box-sizing:border-box;padding:10px}#story-stage{position:relative;overflow:hidden;image-rendering:pixelated;background:linear-gradient(#0b1030 0 60%,#1b2450 60% 78%,#2a2140 78%);border:3px solid #3a55a0;height:min(33vh,280px);min-height:190px;box-shadow:4px 4px #000}#story-stage .moon{position:absolute;animation:3.2s ease-in-out infinite storyMoon;background:#ffe9a3;border-radius:50%;width:50px;height:50px;top:14px;right:24px;box-shadow:0 0 0 6px #fff3c455,0 0 34px #ffd93b}#story-stage .star{position:absolute;animation:1.6s steps(2,end) infinite storyTw;background:#fff;width:4px;height:4px}#story-stage .floor{position:absolute;background:#ffd93b88;height:4px;bottom:24px;left:0;right:0}#story-stage .seat{position:absolute;background:#24306b;border:3px solid #060b1d;width:44px;height:34px;bottom:28px;box-shadow:inset 0 0 0 3px #3a55a0}#story-stage .seat.empty{background:#141d47;left:calc(50% - 58px)}#story-stage .seat.empty:after{content:"☾";position:absolute;display:flex;color:#ffd93b;justify-content:center;align-items: center;font-size:18px;inset:0}#story-hero-wrap{position:absolute;display:flex;justify-content:center;align-items: flex-end;width:min(52vw,216px);height:88%;bottom:14px;left:42%;transform:translate(-50%)}#story-hero{image-rendering:auto;filter:drop-shadow(3px 0 0 #57b6ff)drop-shadow(-3px 0 0 #57b6ff)drop-shadow(0 3px 0 #57b6ff);max-width:100%;max-height:100%}#story-foe-wrap{position:absolute;display:flex;justify-content:center;align-items: flex-end;width:min(34vw,136px);height:63%;bottom:18px;right:8px}/* v319: 相手の左右反転は描画側(storyFlip319)へ一本化。旧CSSのscaleX(-1)は二重反転になるため外した */
+#story-foe{image-rendering:auto;filter:drop-shadow(3px 0 0 #ff7ab8)drop-shadow(-3px 0 0 #ff7ab8)drop-shadow(0 3px 0 #ff7ab8);max-width:100%;max-height:100%}#story-hero-wrap.enter-l{animation:.7s steps(8,end) storyInL}#story-foe-wrap.enter-r{animation:.7s steps(8,end) storyInR}#story-hero-wrap.bounce,#story-foe-wrap.bounce{animation:.45s steps(3,end) 2 storyBounce}#story-hero-wrap.shake,#story-foe-wrap.shake{animation:.4s steps(4,end) 2 storyShake}#story-chapter{position:absolute;display:none;color:#ffe9a3;text-align:center;z-index:5;box-sizing:border-box;background:#070b22e8;flex-direction:column;justify-content:center;align-items: center;padding:12px;inset:0}#story-chapter.on{display:flex;animation:.45s steps(6,end) storyWipe}#story-chapter b{letter-spacing:.08em;overflow-wrap:anywhere;font-size:clamp(18px,5.6vw,24px)}#story-chapter span{color:#c7d4f5;overflow-wrap:anywhere;margin-top:8px;font-size:14px}#story-spark{position:absolute;pointer-events:none;z-index:4;inset:0}#story-spark i{position:absolute;animation:.9s steps(6,end) forwards storySpark;background:#ffd93b;width:6px;height:6px}@keyframes storyMoon{50%{transform:translateY(5px)}}@keyframes storyTw{50%{opacity:.25}}@keyframes storyInL{0%{transform:translate(calc(-50% - 130px))}to{transform:translate(-50%)}}@keyframes storyInR{0%{transform:translate(130px)}to{transform:translate(0)}}@keyframes storyBounce{50%{margin-bottom:14px}}@keyframes storyShake{25%{margin-left:-6px}75%{margin-left:6px}}@keyframes storyWipe{0%{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes storySpark{to{transform:translateY(-64px)rotate(90deg);opacity:0}}#story-textbox{box-sizing:border-box;cursor:pointer;overflow:hidden;background:#0a1a3d;border:3px solid #57b6ff;height:104px;margin-top:10px;padding:9px 12px;box-shadow:4px 4px #000}#story-name{display:inline-block;color:#201600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#ffd93b;max-width:100%;margin-bottom:5px;padding:1px 8px;font-weight:700;box-shadow:3px 3px #000}#story-text{color:#eef3ff;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;height:48px;font-size:16px;line-height:1.5}#story-next{color:#ffd93b;text-align:right;animation:1s steps(2,end) infinite storyTw;font-size:12.5px}#story-info{display:flex;box-sizing:border-box;overflow:hidden;background:#101c42;border:3px solid #3a55a0;align-items: flex-start;gap:10px;height:112px;margin-top:10px;padding:8px 10px;box-shadow:4px 4px #000}#story-face{object-fit:contain;image-rendering:auto;background:#0a1a3d;border:2px solid #57b6ff;flex:none;width:52px;height:52px}#story-info-text{color:#c7d4f5;overflow-wrap:anywhere;flex:1;min-width:0;font-size:13px;line-height:1.45}#story-info-text b{color:#ffe9a3}#story-info-text .st-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;margin-top:3px}#story-info-text .st-grid span{white-space:nowrap}#story-info-text .up{color:#8ef06a;font-weight:700}#story-path{display:flex;gap:3px;margin-top:5px}#story-path i{box-sizing:border-box;background:#1a2a5e;border:2px solid #060b1d;flex:1;height:10px}#story-path i.done{background:#ffd93b}#story-path i.gate{background:#3a55a0}#story-path i.gate.done{background:#ff7ab8}#story-path i.now{outline:2px solid #57b6ff;outline-offset:0}#story-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:64px;margin-top:10px}#story-choices button{white-space:normal;overflow-wrap:anywhere;min-height:54px;line-height:1.35}#story-choices button small{display:block;opacity:.85;margin-top:3px;font-size:12px}#story-choices button:disabled{opacity:.45}#story-choices .wide{grid-column:1/-1}#story-choices .cols3{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}#story-loadbar{display:flex;align-items:stretch;gap:8px;margin-top:10px}#story-loadbar .file-pick{display:flex;text-align:center;cursor:pointer;flex:1;justify-content:center;align-items: center;min-height:48px}#story-loadbar button{min-height:48px}#story-status{color:#c7d4f5;overflow-wrap:anywhere;margin-top:8px;font-size:13px;line-height:1.5}#story-status:empty{display:none}#story-status.err{color:#ffb3c8}#story-return{position:fixed;left:50%;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:9998;width:min(92vw,420px);min-height:56px;font-size:17px;transform:translate(-50%)}.title-story-row{display:none}body[data-screen=scr-title] .title-story-row{display:grid;grid-template-columns:1.12fr 1.12fr 1.04fr .9fr;position:absolute;z-index:30;gap:7px;bottom:10px;left:10px;right:10px}body[data-screen=scr-title] .title-story-row.big-first{grid-template-columns:1.32fr 1.1fr .98fr .85fr}.title-story-row button{white-space:normal;word-break:keep-all;overflow-wrap:break-word;min-width:0;min-height:62px;padding:6px 2px;font-size:12.5px;line-height:1.25}.title-story-row button small{opacity:.85;display:block;margin-top:2px;font-size:10px!important}#btn-story-free,#btn-title-menu{letter-spacing:-.03em;font-size:11px}#btn-story-free small,#btn-title-menu small{white-space:nowrap;font-size:9.5px!important}body[data-screen=scr-title] .stage-overlay .ov-list{display:none}@media (max-height:700px){.title-story-row button{min-height:48px}.title-story-row button small{display:none}#story-stage{min-height:180px}#story-info{height:104px}#story-textbox{height:96px}}@media (max-width:420px){#story-text{font-size:15px}#story-info-text{font-size:12px}#story-info-text .st-grid{gap:2px 5px}#story-info-text .st-grid small{font-size:10px}}@media (prefers-reduced-motion:reduce){#story-stage *{animation:none!important;transition:none!important}}body[data-screen=scr-story] .stage{display:none}body:not([data-screen=scr-story]) #scr-story,body.story-match #result-actions,body.story-match #result-rematch-terms,body.story-match .stage-overlay .ov-list{display:none!important}#story-modal{position:fixed;z-index:9999;display:none;box-sizing:border-box;background:#04081add;justify-content:center;align-items: center;padding:16px;inset:0}#story-modal.on{display:flex}#story-modal .card{overflow:auto;box-sizing:border-box;color:#eef3ff;background:#101c42;border:3px solid #57b6ff;width:100%;max-width:430px;max-height:88vh;padding:16px;box-shadow:5px 5px #000}#story-modal h3{color:#ffe9a3;overflow-wrap:anywhere;margin:0 0 8px;font-size:19px}#story-modal .body{overflow-wrap:anywhere;font-size:14px;line-height:1.6}#story-modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#story-modal .row button{white-space:normal;min-height:54px}@media (min-width:760px){body[data-screen=scr-title] .stage{box-sizing:border-box;padding-bottom:88px}}#story-loadbar .file-pick span{font-size:14px;line-height:1.3}#story-hero-wrap{left:calc(42% + var(--bond,0px));transition:left .6s steps(4,end)}#story-foe-wrap{right:calc(8px + var(--bond-foe,0px));transition:right .6s steps(4,end)}#story-stage .moon,#story-stage .seat{transition:filter .8s steps(4,end),box-shadow .8s steps(4,end)}#story-stage[data-mood=warm] .moon{filter:brightness(1.12)}#story-stage[data-mood=warm] .seat.empty{box-shadow:inset 0 0 0 3px #ffd93b,0 0 12px #ffd93b66}#story-stage[data-mood=quiet] .moon{filter:brightness(.82)}#story-stage[data-mood=quiet] .seat.empty{box-shadow:inset 0 0 0 3px #3a55a0}#story-hero-wrap.mood-hesitate,#story-foe-wrap.mood-hesitate{animation:.9s steps(4,end) storyHesitate}#story-hero-wrap.mood-joy,#story-foe-wrap.mood-joy{animation:.5s steps(3,end) storyJoy}#story-hero-wrap.mood-relief,#story-foe-wrap.mood-relief{animation:.8s steps(4,end) storyRelief}#story-hero-wrap.mood-look{animation:.7s steps(3,end) storyLookL}#story-foe-wrap.mood-look{animation:.7s steps(3,end) storyLookR}#story-hero-wrap.mood-brave,#story-foe-wrap.mood-brave{animation:.45s steps(2,end) storyBrave}#story-hero-wrap.mood-surprise,#story-foe-wrap.mood-surprise{animation:.35s steps(2,end) storyJoy}#story-hero-wrap.mood-quiet,#story-foe-wrap.mood-quiet{animation:1s steps(4,end) storyRelief}@keyframes storyHesitate{25%{margin-left:-3px}55%{margin-left:2px}80%{margin-left:-1px}}@keyframes storyJoy{45%{margin-bottom:9px}}@keyframes storyRelief{40%{margin-bottom:-3px}}@keyframes storyLookL{50%{margin-left:6px}}@keyframes storyLookR{50%{margin-left:-6px}}@keyframes storyBrave{50%{margin-bottom:4px}}#story-info{height:126px}.st-cell{display:block;min-width:0}.st-head{display:flex;white-space:nowrap;align-items: center;gap:4px}.st-rank{display:inline-block;color:#201600;background:#ffd93b;padding:0 5px;font-size:12px;font-weight:700;line-height:1.35;box-shadow:2px 2px #000}.st-cell.grew .st-rank{animation:.5s steps(3,end) 2 stRankPop}@keyframes stRankPop{50%{transform:translateY(-3px)scale(1.18)}}.st-bar{position:relative;display:block;box-sizing:border-box;overflow:hidden;background:#0a1a3d;border:2px solid #060b1d;height:9px;margin-top:2px}.st-bar i{position:absolute;display:block;animation:.7s steps(7,end) stBarGrow;top:0;bottom:0;left:0}.st-bar i.base{background:#57b6ff}.st-bar i.grow{background:#ffd93b}.st-bar i.seed{background:#8ef06a}.st-bar i.gain{background:#fff3c4}.st-bar i.mark100{animation:none;background:#ff7ab8;width:2px;left:83.33%}@keyframes stBarGrow{0%{transform:scaleX(0);transform-origin:left}}.st-legend{display:flex;color:#c7d4f5;align-items: center;gap:4px;margin-top:4px;font-size:11px}.st-legend i{display:inline-block;border:1px solid #060b1d;width:12px;height:8px}.st-legend i.base{background:#57b6ff}.st-legend i.grow{background:#ffd93b}.st-legend i.seed{background:#8ef06a}.cond-bar{position:relative;display:inline-block;vertical-align:middle;overflow:hidden;background:#0a1a3d;border:2px solid #060b1d;width:64px;height:9px}.cond-bar i{position:absolute;display:block;animation:.7s steps(7,end) stBarGrow;background:#8ef06a;inset:0 auto 0 0}#story-choices button.train{text-align:left;min-height:66px;padding:8px 10px}.train-head{display:block;font-size:15px;font-weight:700}#story-choices button.train small{display:block;margin:2px 0 4px}#story-choices button.train .st-bar{height:8px}#story-hero-wrap.train-dash{animation:.7s steps(6,end) 2 trainDash}#story-hero-wrap.train-hit{animation:.55s steps(4,end) 2 trainHit}#story-hero-wrap.train-focus{animation:.8s steps(4,end) trainFocus}#story-hero-wrap.train-calm{animation:1s steps(4,end) trainCalm}#story-hero-wrap.train-step{animation:.6s steps(6,end) 2 trainStep}#story-hero-wrap.train-bold{animation:.6s steps(3,end) 2 trainBold}@keyframes trainDash{30%{margin-left:14px}60%{margin-left:-8px}}@keyframes trainHit{35%{margin-left:10px}55%{margin-bottom:3px}}@keyframes trainFocus{50%{margin-bottom:-4px}}@keyframes trainCalm{50%{margin-bottom:-3px}}@keyframes trainStep{25%{margin-left:-9px}50%{margin-bottom:6px}75%{margin-left:9px}}@keyframes trainBold{45%{margin-bottom:13px}}@media (max-height:700px){#story-info{height:118px}#story-choices button.train{min-height:58px}}@media (prefers-reduced-motion:reduce){.st-bar i,.cond-bar i,.st-cell.grew .st-rank,#story-hero-wrap[class*=train-]{animation:none!important}}#story-hero-wrap{z-index:1;width:min(60vw,248px);height:94%;bottom:10%}#story-foe-wrap{z-index:1;width:min(38vw,150px);height:74%;bottom:13%}#story-stage .desk{position:absolute;z-index:2;background:linear-gradient(#5a3d22 0 10px,#3d2812 10px 14px,#2a1a0c 14px);border-top:3px solid #060b1d;height:27%;bottom:0;left:0;right:0;box-shadow:0 -3px #8a6238}#story-stage .desk i{position:absolute;background:#101c42;border:3px solid #060b1d;width:34px;height:22px;top:16px;left:8%;box-shadow:inset 0 0 0 3px #3a55a0}#story-stage .desk i:after{content:"☾";position:absolute;display:flex;color:#ffd93b;justify-content:center;align-items: center;font-size:13px;inset:0}#story-stage .seat{z-index:1;bottom:25%}#story-stage .floor{display:none}#story-topbar{position:absolute;z-index:6;display:flex;color:#eef3ff;background:#070b22d9;border-bottom:3px solid #3a55a0;flex-wrap:wrap;align-items: center;gap:2px 10px;padding:5px 8px;font-size:12px;line-height:1.3;top:0;left:0;right:0}#story-topbar:empty{display:none}.tb-main{color:#ffe9a3;white-space:nowrap;font-weight:700}.tb-stats{display:flex;flex-wrap:wrap;gap:8px}.tb-stat{display:inline-flex;white-space:nowrap;align-items: center;gap:3px}.tb-stat b{color:#57b6ff}.tb-stat small{color:#ffd93b;font-weight:700}.tb-ticks{display:inline-flex;gap:1px}.tb-ticks i{display:block;background:#1a2a5e;width:3px;height:9px}.tb-ticks i.on{background:#ffd93b}.skill-lock{color:#ffb3c8;font-size:12px}@media (max-width:420px){#story-topbar{gap:2px 6px;font-size:11px}.tb-stats{gap:5px}.tb-ticks i{width:2px}}#story-loadbar{align-items: flex-start}#story-loadbar>*{max-height:64px}#story-hero-wrap{height:88%}#scr-story{padding:8px}#story-stage{height:clamp(272px,46dvh,440px);min-height:272px}#story-scene-bg{position:absolute;z-index:0;transition:background .3s steps(3,end);inset:0}#story-stage .star,#story-stage .moon{z-index:1}#story-hero-wrap,#story-foe-wrap{z-index:3}#story-props{position:absolute;z-index:2;pointer-events:none;inset:0}#story-fx{position:absolute;z-index:5;pointer-events:none;overflow:hidden;inset:0}#story-fx i{position:absolute;animation:1.8s steps(6,end) forwards fxFloat;text-shadow:2px 2px #000;font-size:15px;font-style:normal}#story-fx .fx-sweat{color:#7dd7ff}#story-fx .fx-dust{color:#c9b18a;font-size:11px}#story-fx .fx-note{color:#ffd93b}#story-fx .fx-zzz{color:#eef3ff;font-size:19px;font-weight:700}#story-fx .fx-star{color:#ffe066}#story-fx .fx-heart{color:#ff7ab8}#story-fx .fx-moon{color:#ffe9a3}#story-fx .fx-page{color:#a5f3ea}#story-fx .fx-ring{color:#57b6ff}@keyframes fxFloat{to{transform:translateY(-58px);opacity:0}}#story-place{position:absolute;z-index:6;color:#ffe9a3;pointer-events:none;background:#070b22cc;border:2px solid #3a55a0;padding:1px 7px;font-size:11.5px;font-weight:700;top:54px;right:8px}#story-topbar:empty~#story-place{top:8px}#story-choices{position:absolute;z-index:7;display:grid;grid-template-columns:1fr 1fr;gap:7px;min-height:0;margin:0;bottom:8px;left:8px;right:8px}#story-choices:empty{display:none}#story-choices.in{animation:.22s steps(3,end) choicesIn}@keyframes choicesIn{0%{transform:translateY(14px);opacity:0}}#story-choices button{min-width:0;min-height:50px;padding:6px 8px;font-size:15px;line-height:1.3;box-shadow:3px 3px #000}#story-choices button small{margin-top:2px;font-size:11px;line-height:1.3}#story-choices button.train{min-height:54px;padding:6px 8px}#story-choices .train-head{font-size:13.5px}#story-choices[data-count="1"] button{min-height:56px;font-size:17px}@media (min-width:760px){#story-choices[data-count="6"],#story-choices[data-count="7"]{grid-template-columns:1fr 1fr 1fr}#story-choices[data-count="7"] button:last-child{grid-column:1/-1}}#story-wipe{position:absolute;z-index:8;transform-origin:left;pointer-events:none;background:#070b22;inset:0;transform:scaleX(0)}#story-wipe.on.close{animation:.24s steps(4,end) forwards wipeClose}#story-wipe.on.open{transform-origin:right;animation:.26s steps(4,end) forwards wipeOpen}@keyframes wipeClose{0%{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes wipeOpen{0%{transform:scaleX(1)}to{transform:scaleX(0)}}#story-chapter{z-index:9}#story-textbox{display:flex;align-items: flex-start;gap:10px;height:112px}#story-face-wrap{text-align:center;flex:none}#story-face{object-fit:contain;image-rendering:auto;background:#0a1a3d;border:3px solid #57b6ff;width:68px;height:68px;box-shadow:3px 3px #000}#story-emotion{display:block;color:#ffd93b;margin-top:3px;font-size:11px;font-weight:700;line-height:1.2}#story-text-main{flex:1;min-width:0}#story-text{height:52px}#story-info{height:118px;margin-top:8px}#story-loadbar{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;gap:6px;margin-top:8px}#story-loadbar>*{text-align:center;display:flex;white-space:normal;overflow-wrap:anywhere;justify-content:center;align-items: center;min-width:0;min-height:36px;max-height:40px;padding:4px 2px;font-size:11.5px;line-height:1.25}#story-loadbar .file-pick{color:#a9bde8;box-shadow:none;background:0 0;border:2px solid #3a55a0;font-weight:700}#story-loadbar button.ghost{border:2px solid #3a55a0}#story-status{margin-top:6px;font-size:12px}#story-stage[data-scene=desk] #story-scene-bg,#story-stage[data-scene=study] #story-scene-bg{background:linear-gradient(#141034 0 55%,#2a1c3d 55% 76%,#3d2812 76%)}#story-stage[data-scene=yard] #story-scene-bg,#story-stage[data-scene=run] #story-scene-bg,#story-stage[data-scene=steps] #story-scene-bg,#story-stage[data-scene=hit] #story-scene-bg,#story-stage[data-scene=bold] #story-scene-bg{background:linear-gradient(#123a5e 0 52%,#1b5e6b 52% 74%,#5a4632 74% 78%,#3d2c1c 78%)}#story-stage[data-scene=meditate] #story-scene-bg,#story-stage[data-scene=sea] #story-scene-bg{background:linear-gradient(#04122e 0 58%,#07304d 58% 80%,#0a4d5e 80%)}#story-stage[data-scene=rest] #story-scene-bg{background:linear-gradient(#070b26 0 60%,#141d47 60% 78%,#241a38 78%)}#story-stage[data-scene=festival] #story-scene-bg,#story-stage[data-scene=ending] #story-scene-bg{background:linear-gradient(#2a1042 0 52%,#5e1b4d 52% 74%,#3d2812 74%)}#story-stage[data-scene=corridor] #story-scene-bg{background:linear-gradient(#0b1030 0 56%,#1b2450 56% 76%,#232a4a 76%)}#story-stage[data-scene=ship] #story-scene-bg{background:linear-gradient(#0e4d6b 0 54%,#2a7a8c 54% 74%,#5a3d22 74%)}#story-stage[data-scene=arena] #story-scene-bg,#story-stage[data-scene=gate] #story-scene-bg,#story-stage[data-scene=final] #story-scene-bg{background:radial-gradient(72% 34% at 50% 86%,#3a55a0 0 58%,#0000 59%),linear-gradient(#160b2e 0 54%,#2a1442 54% 76%,#1a2a5e 76%)}#story-stage[data-scene=final] #story-scene-bg{background:radial-gradient(72% 34% at 50% 86%,#8a2a4d 0 58%,#0000 59%),linear-gradient(#0a0618 0 54%,#241038 54% 76%,#141d47 76%)}#story-stage[data-scene=yard] .desk,#story-stage[data-scene=run] .desk,#story-stage[data-scene=hit] .desk,#story-stage[data-scene=steps] .desk,#story-stage[data-scene=bold] .desk,#story-stage[data-scene=meditate] .desk,#story-stage[data-scene=festival] .desk,#story-stage[data-scene=corridor] .desk,#story-stage[data-scene=ship] .desk,#story-stage[data-scene=sea] .desk,#story-stage[data-scene=arena] .desk,#story-stage[data-scene=gate] .desk,#story-stage[data-scene=final] .desk,#story-stage[data-scene=ending] .desk,#story-stage[data-scene=yard] .seat,#story-stage[data-scene=run] .seat,#story-stage[data-scene=hit] .seat,#story-stage[data-scene=steps] .seat,#story-stage[data-scene=bold] .seat,#story-stage[data-scene=arena] .seat,#story-stage[data-scene=gate] .seat,#story-stage[data-scene=final] .seat{display:none}#story-stage[data-scene=yard] #story-hero-wrap,#story-stage[data-scene=run] #story-hero-wrap,#story-stage[data-scene=hit] #story-hero-wrap,#story-stage[data-scene=steps] #story-hero-wrap,#story-stage[data-scene=bold] #story-hero-wrap,#story-stage[data-scene=meditate] #story-hero-wrap,#story-stage[data-scene=festival] #story-hero-wrap,#story-stage[data-scene=corridor] #story-hero-wrap,#story-stage[data-scene=ship] #story-hero-wrap,#story-stage[data-scene=sea] #story-hero-wrap,#story-stage[data-scene=arena] #story-hero-wrap,#story-stage[data-scene=gate] #story-hero-wrap,#story-stage[data-scene=final] #story-hero-wrap,#story-stage[data-scene=ending] #story-hero-wrap{width:min(46vw,190px);height:74%;bottom:8%;left:38%}#story-stage[data-scene=yard] #story-foe-wrap,#story-stage[data-scene=run] #story-foe-wrap,#story-stage[data-scene=hit] #story-foe-wrap,#story-stage[data-scene=steps] #story-foe-wrap,#story-stage[data-scene=bold] #story-foe-wrap,#story-stage[data-scene=meditate] #story-foe-wrap,#story-stage[data-scene=festival] #story-foe-wrap,#story-stage[data-scene=corridor] #story-foe-wrap,#story-stage[data-scene=ship] #story-foe-wrap,#story-stage[data-scene=sea] #story-foe-wrap,#story-stage[data-scene=arena] #story-foe-wrap,#story-stage[data-scene=gate] #story-foe-wrap,#story-stage[data-scene=final] #story-foe-wrap,#story-stage[data-scene=ending] #story-foe-wrap{width:min(34vw,140px);height:60%;bottom:8%;right:5%}.prop{display:none;position:absolute}#story-stage[data-scene=hit] .prop-bag{display:block;transform-origin:top center;background:repeating-linear-gradient(#8a3b2e 0 18px,#6e2c20 18px 36px);border:3px solid #060b1d;width:46px;height:118px;top:15%;right:17%;box-shadow:4px 4px #0008}#story-stage[data-scene=hit] .prop-bag:before{content:"";position:absolute;background:#c9b18a;width:4px;height:46px;top:-46px;left:50%}#story-stage[data-act=hit] .prop-bag{animation:.5s steps(3,end) infinite bagSwing}@keyframes bagSwing{25%{transform:rotate(7deg)}75%{transform:rotate(-6deg)}}#story-stage[data-scene=study] .prop-book{display:block;background:linear-gradient(90deg,#eef3ff 0 48%,#3a55a0 48% 52%,#eef3ff 52%);border:3px solid #060b1d;width:58px;height:38px;bottom:29%;left:9%;box-shadow:3px 3px #0008}#story-stage[data-scene=bold] .prop-gate{display:block;background:#0a1a3d;border:5px solid #ffd93b;width:74px;height:138px;bottom:11%;right:8%;box-shadow:4px 4px #0008,inset 0 0 0 4px #3a55a0}#story-stage[data-scene=bold] .prop-gate:after{content:"☾";position:absolute;display:flex;color:#ffd93b;justify-content:center;align-items: flex-start;padding-top:8px;font-size:26px;inset:0}#story-stage[data-scene=festival] .prop-lanterns,#story-stage[data-scene=ending] .prop-lanterns{display:flex;justify-content:space-around;top:16%;left:0;right:0}.prop-lanterns i{background:#ff7ab8;border:3px solid #060b1d;width:20px;height:26px;box-shadow:0 0 14px #ff7ab8aa}.prop-lanterns i:nth-child(2n){background:#ffd93b;box-shadow:0 0 14px #ffd93baa}.prop-lanterns i:nth-child(3n){background:#57b6ff;box-shadow:0 0 14px #57b6ffaa}#story-stage[data-scene=run] .prop-track{display:block;opacity:.75;background:repeating-linear-gradient(90deg,#eef3ff 0 26px,#0000 26px 58px) 0 8px/58px 6px repeat-x;height:44px;bottom:6%;left:0;right:0}#story-stage[data-act=run] .prop-track{animation:.32s steps(4,end) infinite trackScroll}@keyframes trackScroll{to{background-position:-58px 8px}}#story-stage[data-scene=steps] .prop-ladder{display:block;opacity:.8;background:repeating-linear-gradient(90deg,#ffd93b 0 5px,#0000 5px 44px);border-top:4px solid #ffd93b;border-bottom:4px solid #ffd93b;height:40px;bottom:7%;left:6%;right:6%}#story-stage[data-act=steps] .prop-ladder{animation:.4s steps(4,end) infinite trackScroll}#story-stage[data-act=run] #story-hero-wrap{animation:.38s steps(2,end) infinite actRun}@keyframes actRun{50%{margin-left:12px;margin-bottom:8px}}#story-stage[data-act=hit] #story-hero-wrap{animation:.5s steps(3,end) infinite actHit}@keyframes actHit{35%{margin-left:18px}60%{margin-bottom:4px}}#story-stage[data-act=study] #story-hero{transform:scaleY(.86)translateY(7%)}#story-stage[data-act=study] #story-hero-wrap,#story-stage[data-act=meditate] #story-hero-wrap{animation:1.7s steps(4,end) infinite actBreathe}@keyframes actBreathe{50%{margin-bottom:-5px}}#story-stage[data-act=meditate] #story-hero{transform:scaleY(.9)translateY(5%)}#story-stage[data-act=steps] #story-hero-wrap{animation:.46s steps(2,end) infinite actSteps}@keyframes actSteps{25%{margin-left:-18px;margin-bottom:7px}75%{margin-left:18px;margin-bottom:7px}}#story-stage[data-act=bold] #story-hero-wrap{animation:.72s steps(3,end) infinite actBold}@keyframes actBold{45%{margin-left:30px;margin-bottom:16px}}#story-stage[data-act=rest] #story-hero{transform:scaleY(.92)translateY(4%)}#story-stage[data-act=rest] #story-hero-wrap{animation:2.2s steps(4,end) infinite actBreathe}#story-stage[data-act] #story-foe-wrap{animation:.55s steps(3,end) infinite storyBounce}@media (max-height:700px){#story-stage{height:clamp(248px,42dvh,340px);min-height:248px}#story-textbox{height:100px}#story-face{width:58px;height:58px}#story-text{height:44px}#story-info{height:108px}#story-choices button{min-height:46px;font-size:14px}#story-choices button.train{min-height:50px}}@media (max-width:420px){#story-loadbar>*{font-size:10.5px}#story-choices button{font-size:14px}#story-choices .train-head{font-size:12.5px}}@media (prefers-reduced-motion:reduce){#story-choices.in,#story-wipe.on.close,#story-wipe.on.open,#story-stage[data-act] #story-hero-wrap,#story-stage[data-act] #story-foe-wrap,#story-stage[data-act=hit] .prop-bag,#story-stage[data-act=run] .prop-track,#story-stage[data-act=steps] .prop-ladder,#story-fx i{animation:none!important}}#story-stage{height:clamp(260px,44dvh,420px);min-height:260px}#story-place{top:54px;left:8px;right:auto}#story-topbar:empty~#story-place{top:8px}#story-choices button.ghost{color:#c7d4f5;background:#101c42f2}#story-choices button small{font-size:10.5px;line-height:1.25}#story-choices[data-count="6"],#story-choices[data-count="7"]{grid-template-columns:1fr 1fr 1fr}#story-choices[data-count="7"] button:last-child{grid-column:1/-1;min-height:42px}#story-choices button.train{min-height:62px;padding:5px 6px}#story-choices .train-head{font-size:12.5px;line-height:1.3}#story-choices button.train .st-bar{height:6px}#story-textbox{height:128px}#story-face{width:60px;height:60px}#story-text{height:70px;font-size:15px;line-height:1.42}#story-info{height:112px}#story-loadbar>button,#story-loadbar>.file-pick{height:36px;min-height:36px;max-height:36px}@media (max-height:700px){#story-stage{height:clamp(240px,40dvh,320px);min-height:240px}#story-textbox{height:112px}#story-text{height:58px}#story-face{width:52px;height:52px}#story-info{height:104px}}#story-stage[data-scene=bag] #story-prop{height:36%;top:15%;left:37%;right:auto}#story-loadbar>button,#story-loadbar>.file-pick{letter-spacing:0;white-space:nowrap;padding:2px 1px;font-size:11px}body[data-screen=scr-story] #scr-story{display:flex;overflow-y:auto;overscroll-behavior:contain;flex-direction:column;flex:auto;min-height:0;padding:8px 8px 6px}body[data-screen=scr-story] #story-stage{flex:auto;height:auto;min-height:280px}#story-hero-wrap{width:min(56vw,272px)}#story-foe-wrap{width:min(36vw,162px)}#story-choices button{min-height:58px;padding:8px 9px;font-size:16px}#story-choices button small{font-size:11.5px}#story-choices button.train{min-height:68px}#story-choices .train-head{font-size:13.5px}#story-choices[data-count="1"] button{min-height:64px;font-size:18px}#story-textbox{height:146px;margin-top:9px}#story-face{width:72px;height:72px}#story-text{height:78px;font-size:16px;line-height:1.45}#story-info{height:126px;margin-top:9px;padding:10px 12px}#story-info-text{font-size:13.5px}.st-bar{height:10px}#story-loadbar{gap:7px;margin-top:auto;padding-top:9px}#story-loadbar>button,#story-loadbar>.file-pick{height:48px;min-height:48px;max-height:48px;padding:4px 2px;font-size:12.5px}#story-status{margin-top:7px}@media (max-height:700px){body[data-screen=scr-story] #story-stage{min-height:224px}#story-textbox{height:124px}#story-text{height:62px;font-size:15px}#story-face{width:60px;height:60px}#story-info{height:110px}#story-choices button{min-height:50px;font-size:14.5px}#story-choices button.train{min-height:58px}}@media (max-width:420px){#story-loadbar>button,#story-loadbar>.file-pick{font-size:11.5px}}#story-topbar{overflow:hidden;flex-wrap:nowrap}.tb-main{overflow:hidden;text-overflow:ellipsis}#story-place{top:38px}#story-topbar:empty~#story-place{top:8px}#story-textbox{flex:none;height:auto;min-height:132px}#story-text{overflow:visible;height:auto;min-height:64px}#story-next{margin-top:2px}#story-info{overflow:visible;flex:none;height:auto;min-height:118px}.st-legend{flex-wrap:wrap}#story-path{margin-top:6px}#story-status{background:#0a1a3d;border:2px solid #3a55a0;flex:none;padding:6px 9px;line-height:1.45}#story-status:empty{display:none}#story-loadbar>button,#story-loadbar>.file-pick{white-space:normal;overflow-wrap:anywhere;line-height:1.2}body[data-screen=scr-title] .title-story-row.has-restart{grid-template-columns:1fr 1fr 1fr}body[data-screen=scr-title] .title-story-row.has-restart #btn-title-menu{grid-column:span 2}.title-story-row.has-restart button{min-height:56px}#btn-story-restart{color:#c7d4f5;background:#101c42f2;border:2px solid #3a55a0}@media (max-height:700px){#story-textbox{min-height:116px}#story-text{min-height:54px}#story-info{min-height:106px}.title-story-row.has-restart button{min-height:50px}}@media (max-width:420px){#story-loadbar>button,#story-loadbar>.file-pick{letter-spacing:-.02em;padding:3px 0;font-size:11px}}#story-modal .row button{white-space:normal;overflow-wrap:anywhere}.story-relation{color:#ffe9a3;overflow-wrap:anywhere;font-weight:700}.st-legend .growth-declared{display:inline-block;color:#ffe9a3;overflow-wrap:anywhere;max-width:100%;margin-left:6px}#story-skip{position:absolute;z-index:9;opacity:.92;min-height:32px;padding:4px 10px;font-size:12px;top:8px;right:8px}#story-tag{position:absolute;z-index:5;opacity:0;pointer-events:none;background:#f5edd8;border:2px solid #8a6d2f;width:44px;height:30px;margin-left:-22px;transition:opacity .3s,transform .3s;bottom:18%;left:50%;transform:rotate(-4deg);box-shadow:2px 2px #00000080}#story-tag.on{opacity:1}#story-tag i{position:absolute;border:1px dashed #b09a5e;inset:4px}#story-tag.fold{transform:rotate(-4deg)scaleX(.82)}#story-tag.flip{transform:rotate(3deg)scaleX(-1)}#story-tag.signed i{border-style:solid}#story-tag.signed.red i{background:#ff5d5d59}#story-tag.signed.yellow i{background:#ffd93b66}#story-tag.signed.blue i{background:#4da3ff59}#story-tag.glow{box-shadow:0 0 18px 6px #ffd93bd9}#story-tag.shift{margin-left:-8px}#story-whiteline{position:absolute;opacity:0;pointer-events:none;z-index:4;background:repeating-linear-gradient(90deg,#fff 0 14px,#0000 14px 20px);height:4px;transition:opacity .3s;bottom:14%;left:12%;right:12%}#story-whiteline.on{opacity:.9}@media (prefers-reduced-motion:reduce){#story-tag,#story-whiteline{transition:none}}#story-status-panel{position:fixed;z-index:30;display:none;overflow:auto;background:#050818b8;padding:10px;inset:0}#story-status-panel.on{display:block}#story-status-panel .st-card{background:#101736;border:3px solid #3a55a0;max-width:520px;margin:0 auto;padding:10px;box-shadow:4px 4px #000}#story-status-panel .st-head{display:flex;align-items: center;gap:10px}#story-status-panel #st-face{image-rendering:auto;background:#0b1030;border:2px solid #3a55a0;width:56px;height:56px}#story-status-panel #st-title{flex:1;font-size:13px;line-height:1.5}#story-status-panel .st-table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12.5px}#story-status-panel .st-table th,#story-status-panel .st-table td{text-align:left;border:1px solid #2a3a70;padding:4px 6px}#story-status-panel h4{color:#ffe9a3;margin:10px 0 6px;font-size:13px}#story-status-panel .st-slots,#story-status-panel .st-owned{display:grid;grid-template-columns:1fr 1fr;gap:6px}#story-status-panel .st-slot,#story-status-panel .st-skill{text-align:left;color:#fff;background:#1b2450;border:2px solid #3a55a0;min-height:44px;padding:6px 8px;font-size:12px}#story-status-panel .st-slot.is-sel{background:#2a2140;border-color:#ffd93b}#story-status-panel .st-note,#story-status-panel .st-history,#story-status-panel .st-true-hint{font-size:12.5px;line-height:1.6}#story-status-panel .st-true{border:1px dashed #8a6d2f;margin:6px 0;padding:6px 8px;font-size:12.5px}#story-status-panel .st-true ul{margin:4px 0;padding-left:18px}#story-status-panel .st-mode{display:flex;align-items: center;gap:6px;margin:6px 0;font-size:12.5px}@media (max-width:380px){#story-status-panel .st-slots,#story-status-panel .st-owned{grid-template-columns:1fr}}#story-loadbar{grid-template-columns:repeat(5,1fr)}#story-loadbar>*{overflow-wrap:anywhere;font-size:11.5px}#story-status-panel .st-topbar{position:sticky;z-index:3;background:#101736;border-bottom:3px solid #3a55a0;margin:-10px -10px 8px;padding:10px;top:-10px}#story-status-panel .st-bottombar{position:sticky;bottom:calc(-10px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:3;padding:10px;padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#101736;border-top:3px solid #3a55a0;margin:12px -10px -10px}#story-status-panel .st-back-btn{display:block;color:#201503;cursor:pointer;background:#ffd93b;border:3px solid #fff2a5;width:100%;min-height:52px;font-size:17px;font-weight:700;box-shadow:0 4px #8a6d1f}#story-status-panel .st-back-btn:active{transform:translateY(2px);box-shadow:0 2px #8a6d1f}#scr-status.status-sheet{overflow-x:hidden;padding:14px}#scr-status .status-sheet-head{position:sticky;z-index:3;background:#101736;border-bottom:3px solid #3a55a0;margin:-14px -14px 8px;padding:10px 14px;top:-14px}#scr-status #btn-status-close{color:#201503;background:#ffd93b;border:3px solid #fff2a5;min-height:48px;padding:8px 16px;font-size:15px;font-weight:700;box-shadow:0 3px #8a6d1f}#scr-status .status-back-row{position:sticky;bottom:calc(-14px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:3;padding:10px 14px;padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#101736;border-top:3px solid #3a55a0;margin:12px -14px -14px}#scr-status #btn-status-back{color:#201503;background:#ffd93b;border:3px solid #fff2a5;flex:1;min-height:52px;font-size:16px;font-weight:700;box-shadow:0 4px #8a6d1f}button.danger{color:#ffb3ba;background:#2a0f1c;border-color:#ff5d6c;box-shadow:0 3px #5c1220}button.danger small{color:#ff8fa3}body[data-screen=scr-title] .title-story-row,body[data-screen=scr-title] .title-story-row.big-first,body[data-screen=scr-title] .title-story-row.has-restart{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;width:min(720px,100% - 20px);bottom:10px;left:50%;right:auto;transform:translate(-50%)}.title-story-row #btn-story-free{grid-column:1/-1;order:-1;min-height:64px;padding:8px 12px;font-size:21px}.title-story-row #btn-story-free small{font-size:12px!important}.title-story-row button{min-height:52px;font-size:14px}body[data-screen=scr-title] .title-story-row.has-restart #btn-title-menu{grid-column:auto}@media (max-height:700px){.title-story-row #btn-story-free{min-height:56px;font-size:19px}.title-story-row button{min-height:48px}.title-story-row button small{display:block}}
+
+/* v300: 上部説明文とスキップボタンの重なり・文字切れ修正 */
+#story-topbar{padding-right:96px;box-sizing:border-box}
+#story-topbar>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* v307 ストーリーのキャラ表示（けーじんレイアウト指示＋訂正）
+   指示: 青い舞台パネル（左8%・上10%・幅84%・高32%）の中で、
+   左キャラ（左10%・上23%・幅38%）と右キャラ（左55%・上23%・幅34%）を大きく。
+   訂正: 隠す帯を別に描くのではなく、パネルの枠そのものがマスク。
+   キャラは上半身だけが枠の中に映り、下半身は枠の下端で切れて外に出ない。
+   そのため机（desk）の帯も隠し、切断は overflow:hidden の枠下端だけで行う。
+   位置は完全再現でなく比率を近づける。パネル下端はセリフが始まる
+   上49%あたりに置き、画面下半分はセリフ・ステータス・操作のまま。 */
+body[data-screen="scr-story"] #scr-story{overflow-x:hidden}
+body[data-screen="scr-story"] #story-stage{
+  flex:none;width:88%;margin:2px auto 0;
+  height:clamp(300px,42dvh,430px);min-height:300px;
+  overflow:hidden;
+}
+#story-stage .desk,#story-stage .seat{display:none}
+/* キャラ枠はパネル下端より下まで伸ばし、はみ出した下半身を枠で切る。
+   頭はパネル上から約38%（画面の上23%あたり）。1体だけなら中央。 */
+body[data-screen="scr-story"] #story-stage #story-hero-wrap{
+  left:calc(28.5% + var(--bond,0px));right:auto;top:auto;bottom:-18%;
+  width:43%;height:78%;transform:none;align-items:flex-end;
+}
+body[data-screen="scr-story"] #story-stage[data-foe="on"] #story-hero-wrap{
+  left:calc(5% + var(--bond,0px));
+}
+body[data-screen="scr-story"] #story-stage #story-foe-wrap{
+  left:53.5%;right:auto;top:auto;bottom:-20%;
+  width:39%;height:80%;transform:none;align-items:flex-end;
+  transition:left .6s steps(4,end);
+}
+/* 正方形キャンバスを枠の高さいっぱいに。横は透明余白ごと枠端で切れる */
+#story-hero,#story-foe{
+  height:100%;width:auto;aspect-ratio:1/1;
+  max-width:none;max-height:none;flex:none;
+}
+/* 入場アニメは中央寄せ前提の旧translateを外す */
+@keyframes storyInL{from{transform:translateX(-140px)}to{transform:translateX(0)}}
+@keyframes storyInR{from{transform:translateX(140px)}to{transform:translateX(0)}}
+/* パネルが短くなった分、セリフとステータスに少し高さを返す */
+#story-textbox{min-height:148px}
+#story-info{min-height:130px}
+@media (max-height:700px){
+  body[data-screen="scr-story"] #story-stage{
+    height:clamp(252px,40dvh,340px);min-height:252px;
+  }
+  #story-textbox{min-height:124px}
+  #story-info{min-height:112px}
+}
+/* 月と重なっても読めるようスキップだけ地を付ける */
+#story-skip{background:#070b22d9}
+
+/* v321 特訓描写: 種類ごとに舞台の色味を変える(data-train321)。
+   小道具は既存prop(走路/砂袋/座学本/はしご/門)を使い、瞑想は
+   ランタンを低く灯す。並びは既存の上半身表示のまま。 */
+#story-stage[data-train321] #story-place{color:#201600;background:#ffd93b;border-color:#060b1d;box-shadow:3px 3px #000}
+#story-stage[data-train321=run] #story-scene-bg{background:linear-gradient(#1b3a6b 0 34%,#c96a3b 34% 52%,#1b5e6b 52% 74%,#5a4632 74% 78%,#3d2c1c 78%)}
+#story-stage[data-train321=hit] #story-scene-bg{background:linear-gradient(#3d1428 0 40%,#6e2c20 40% 62%,#4a2418 62% 78%,#2c160e 78%)}
+#story-stage[data-train321=study] #story-scene-bg{background:linear-gradient(#141034 0 46%,#3a2a5e 46% 68%,#6b4a1e 68% 78%,#3d2812 78%)}
+#story-stage[data-train321=meditate] #story-scene-bg{background:linear-gradient(#04122e 0 50%,#0a2a4d 50% 74%,#07304d 74% 86%,#041a2e 86%)}
+#story-stage[data-train321=steps] #story-scene-bg{background:linear-gradient(#2a1042 0 38%,#14532d 38% 60%,#1b5e4b 60% 78%,#0e3325 78%)}
+#story-stage[data-train321=bold] #story-scene-bg{background:linear-gradient(#0a1a3d 0 42%,#8a6d1e 42% 58%,#3a2c10 58% 78%,#241a08 78%)}
+#story-stage[data-train321=meditate] .prop-lanterns{display:flex;justify-content:space-around;top:auto;bottom:16%;left:4%;right:4%;opacity:.55}
+#story-stage[data-train321=hit] .prop-bag{right:32%;z-index:1}
+#story-stage[data-train321=bold] .prop-gate{right:14%}
+@media (prefers-reduced-motion:reduce){#story-stage[data-train321] .prop-lanterns{animation:none!important}}
+
+/* ============================================================
+   v328 ストーリー画面のUI配置(イメージ画像の構造へ寄せる)
+   上: 章・調子のピル表示 / 右: ステータスカード /
+   中央: 大きいキャラ / 下: 吹き出しセリフ + 丸いコマンド。
+   ドット絵・セリフ常表示・話者顔グラ・能力表示の分離は維持。
+   DOM側で #story-info は舞台内(右カード)、#story-choices は
+   セリフの下へ移した(story-v328.js build)。
+   ============================================================ */
+body[data-screen="scr-story"] .wrap > .panel#scr-story:not(#scr-battle){
+  display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;
+  padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  overflow-y:auto;overflow-x:hidden;
+  background:linear-gradient(180deg,#101f49 0%,#1b3a7d 55%,#3d7fc4 130%);
+  border:none;box-shadow:none;
+}
+/* --- 舞台: 横幅いっぱい・大きく・角丸カード --- */
+body[data-screen="scr-story"] #story-stage{
+  flex:1 1 auto;width:100%;margin:0;
+  height:auto;min-height:300px;
+  border:3px solid #060d24;border-radius:18px;
+  box-shadow:0 4px 0 #060d24;
+}
+body[data-screen="scr-story"] #story-stage .moon{
+  width:44px;height:44px;top:72px;left:36%;right:auto;
+}
+/* キャラは中央左に大きく。相手が出たら主人公は左、相手は右下 */
+body[data-screen="scr-story"] #story-stage #story-hero-wrap{
+  left:calc(2% + var(--bond,0px));right:auto;top:auto;bottom:-5%;
+  width:min(68%,292px);height:96%;transform:none;z-index:3;
+  transition:left .6s steps(4,end);
+}
+body[data-screen="scr-story"] #story-stage[data-foe="on"] #story-hero-wrap{
+  left:calc(-2% + var(--bond,0px));width:min(60%,260px);
+}
+body[data-screen="scr-story"] #story-stage #story-foe-wrap{
+  left:auto;right:calc(-1% + var(--bond-foe,0px));top:auto;bottom:-5%;
+  width:min(52%,220px);height:88%;transform:none;z-index:3;
+  transition:right .6s steps(4,end);
+}
+/* --- 上部HUD: 章・調子のピル + 場所ピル + スキップ --- */
+body[data-screen="scr-story"] #story-topbar{
+  top:8px;left:8px;right:auto;z-index:7;
+  max-width:calc(100% - 124px);
+  background:#0b2a6b;color:#fff;
+  border:3px solid #060d24;border-radius:999px;
+  padding:4px 12px;font-size:12px;line-height:1.35;
+  box-shadow:0 3px 0 #060d24;
+}
+body[data-screen="scr-story"] #story-topbar:empty{display:none}
+body[data-screen="scr-story"] #story-place{
+  top:48px;left:8px;right:auto;z-index:7;
+  background:#ffd94d;color:#231a00;
+  border:2px solid #060d24;border-radius:999px;
+  padding:2px 10px;font-size:11.5px;font-weight:700;
+  box-shadow:0 2px 0 #060d24;
+}
+body[data-screen="scr-story"] #story-topbar:empty ~ #story-place{top:8px}
+body[data-screen="scr-story"] #story-skip{
+  top:8px;right:8px;z-index:9;
+  background:#fff;color:#16264f;
+  border:3px solid #101f49;border-radius:999px;
+  min-height:36px;padding:4px 14px;font-size:12.5px;font-weight:700;
+  box-shadow:0 3px 0 #060d24;opacity:1;
+}
+body[data-screen="scr-story"] #story-stage #chip-story-label{
+  top:auto;bottom:8px;left:8px;z-index:6;border-radius:999px;
+}
+/* --- 右ステータスカード(能力表示はセリフと分離したまま) --- */
+body[data-screen="scr-story"] #story-info{
+  position:absolute;z-index:6;top:52px;right:8px;
+  width:min(47%,198px);height:auto;min-height:0;
+  max-height:calc(100% - 64px);overflow-y:auto;
+  display:block;margin:0;padding:8px 10px;
+  background:rgba(244,248,255,.96);color:#16264f;
+  border:3px solid #101f49;border-radius:14px;
+  box-shadow:0 4px 0 rgba(6,13,36,.55);
+}
+/* 相手が出ている間はカードを小さくして、相手の顔を隠さない */
+body[data-screen="scr-story"] #story-stage[data-foe="on"] #story-info{
+  max-height:104px;
+}
+body[data-screen="scr-story"] #story-info-text{
+  color:#16264f;font-size:12px;line-height:1.45;
+}
+body[data-screen="scr-story"] #story-info-text b{color:#274b9b}
+body[data-screen="scr-story"] #story-info-text .story-relation{color:#b3541e}
+body[data-screen="scr-story"] #story-info-text .cond-bar{width:52px}
+body[data-screen="scr-story"] #story-info-text .st-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:5px;
+}
+body[data-screen="scr-story"] #story-info-text .st-head{font-size:11.5px;white-space:nowrap}
+body[data-screen="scr-story"] #story-info-text .st-rank{
+  font-size:10.5px;padding:0 4px;box-shadow:1px 1px 0 #101f49;border-radius:4px;
+}
+body[data-screen="scr-story"] #story-info-text .st-legend{
+  font-size:9.5px;color:#43527c;margin-top:5px;line-height:1.5;
+}
+body[data-screen="scr-story"] #story-info-text #story-path i{
+  background:#d7e4ff;border-color:#101f49;height:9px;
+}
+body[data-screen="scr-story"] #story-info-text #story-path i.done{background:#ffd94d}
+body[data-screen="scr-story"] #story-info-text #story-path i.gate{background:#8fb3e8}
+body[data-screen="scr-story"] #story-info-text #story-path i.gate.done{background:#ff7ab8}
+/* --- セリフ: 白い吹き出し(顔グラ・話者名はそのまま) --- */
+body[data-screen="scr-story"] #story-textbox{
+  position:relative;flex:none;overflow:visible;
+  display:flex;align-items:flex-start;gap:10px;
+  height:auto;min-height:118px;margin:2px 0 0;padding:10px 12px;
+  background:#fff;color:#16264f;
+  border:3px solid #101f49;border-radius:18px;
+  box-shadow:0 4px 0 #060d24;cursor:pointer;
+}
+body[data-screen="scr-story"] #story-textbox::before{
+  content:"";position:absolute;top:-11px;left:64px;
+  width:18px;height:18px;background:#fff;
+  border-left:3px solid #101f49;border-top:3px solid #101f49;
+  transform:rotate(45deg);
+}
+body[data-screen="scr-story"] #story-face-wrap{
+  position:relative;flex:none;width:66px;
+  display:flex;flex-direction:column;align-items:center;
+}
+/* 案内など顔グラが無い話者は、空の箱でなく月を出す */
+body[data-screen="scr-story"] #story-face-wrap::before{
+  content:"☾";position:absolute;top:0;left:1px;z-index:0;
+  width:64px;height:64px;display:flex;align-items:center;justify-content:center;
+  font-size:30px;color:#f5b301;
+  background:linear-gradient(180deg,#1b3a7d,#3d7fc4);
+  border:3px solid #101f49;border-radius:14px;box-sizing:border-box;
+}
+body[data-screen="scr-story"] #story-face{
+  position:relative;z-index:1;width:64px;height:64px;
+  background:transparent;border:3px solid #101f49;border-radius:14px;
+  box-shadow:none;box-sizing:border-box;
+}
+body[data-screen="scr-story"] #story-emotion{
+  margin-top:4px;padding:1px 8px;font-size:10.5px;line-height:1.4;
+  background:#274b9b;color:#fff;border-radius:999px;white-space:nowrap;
+}
+body[data-screen="scr-story"] #story-emotion:empty{display:none}
+body[data-screen="scr-story"] #story-text-main{flex:1;min-width:0}
+body[data-screen="scr-story"] #story-name{
+  background:#ffd94d;color:#231a00;
+  border:2px solid #101f49;border-radius:999px;
+  padding:1px 12px;margin-bottom:5px;box-shadow:none;font-size:14px;
+}
+body[data-screen="scr-story"] #story-text{
+  color:#16264f;height:auto;min-height:58px;overflow:visible;
+  font-size:16px;line-height:1.5;
+}
+body[data-screen="scr-story"] #story-next{
+  color:#274b9b;font-size:12.5px;text-align:right;margin-top:2px;
+}
+/* --- 選択肢: 下の丸いコマンド --- */
+body[data-screen="scr-story"] #story-choices{
+  position:static;flex:none;display:grid;grid-template-columns:1fr 1fr;
+  gap:8px;min-height:0;margin:0;
+}
+body[data-screen="scr-story"] #story-choices:empty{display:none}
+body[data-screen="scr-story"] #story-choices[data-count="1"]{grid-template-columns:1fr}
+body[data-screen="scr-story"] #story-choices[data-count="3"],
+body[data-screen="scr-story"] #story-choices[data-count="5"],
+body[data-screen="scr-story"] #story-choices[data-count="6"],
+body[data-screen="scr-story"] #story-choices[data-count="7"]{
+  grid-template-columns:1fr 1fr 1fr;
+}
+body[data-screen="scr-story"] #story-choices .wide{grid-column:1/-1}
+body[data-screen="scr-story"] #story-choices .cols3{
+  grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+}
+body[data-screen="scr-story"] #story-choices button{
+  min-width:0;min-height:60px;padding:8px 8px;
+  border:3px solid #101f49;border-radius:28px;
+  color:#fff;font-size:15.5px;line-height:1.3;font-weight:700;
+  text-shadow:1px 1px 0 rgba(6,13,36,.45);
+  box-shadow:0 4px 0 #060d24;white-space:normal;overflow-wrap:anywhere;
+}
+body[data-screen="scr-story"] #story-choices button:active{
+  transform:translateY(2px);box-shadow:0 2px 0 #060d24;
+}
+body[data-screen="scr-story"] #story-choices button:nth-child(6n+1){background:#e4572e}
+body[data-screen="scr-story"] #story-choices button:nth-child(6n+2){background:#2470c9}
+body[data-screen="scr-story"] #story-choices button:nth-child(6n+3){background:#2da44e}
+body[data-screen="scr-story"] #story-choices button:nth-child(6n+4){background:#7c4dbd}
+body[data-screen="scr-story"] #story-choices button:nth-child(6n+5){background:#0e9594}
+body[data-screen="scr-story"] #story-choices button:nth-child(6n+6){background:#e56399}
+body[data-screen="scr-story"] #story-choices button:disabled{
+  opacity:.5;filter:grayscale(.35);
+}
+body[data-screen="scr-story"] #story-choices button small{
+  display:block;margin-top:2px;font-size:11px;line-height:1.3;opacity:.96;
+}
+body[data-screen="scr-story"] #story-choices button.train{
+  min-height:66px;text-align:center;padding:7px 8px;
+}
+body[data-screen="scr-story"] #story-choices .train-head{font-size:14px}
+body[data-screen="scr-story"] #story-choices button.train .st-bar{
+  height:7px;margin-top:4px;background:rgba(6,13,36,.4);
+  border:1px solid rgba(255,255,255,.65);border-radius:999px;
+}
+body[data-screen="scr-story"] #story-status{
+  flex:none;margin:0;padding:6px 10px;
+  background:#fff7d6;color:#5b4300;
+  border:2px solid #101f49;border-radius:12px;
+  font-size:12.5px;line-height:1.45;
+}
+body[data-screen="scr-story"] #story-status:empty{display:none}
+body[data-screen="scr-story"] #story-status.err{background:#ffe3ec;color:#7d1030}
+/* --- 下端の小さい操作も丸ボタンにそろえる --- */
+body[data-screen="scr-story"] #story-loadbar{
+  flex:none;display:grid;grid-template-columns:repeat(5,1fr);
+  gap:6px;margin-top:auto;padding-top:2px;
+}
+body[data-screen="scr-story"] #story-loadbar > button,
+body[data-screen="scr-story"] #story-loadbar > .file-pick{
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  min-width:0;min-height:46px;height:auto;max-height:none;
+  padding:4px 2px;font-size:11.5px;line-height:1.25;font-weight:700;
+  background:#fff;color:#16264f;
+  border:3px solid #101f49;border-radius:999px;
+  box-shadow:0 3px 0 #060d24;white-space:normal;overflow-wrap:anywhere;
+}
+body[data-screen="scr-story"] #story-loadbar > .file-pick{background:#ffd94d;color:#231a00}
+body[data-screen="scr-story"] #story-chapter{border-radius:15px}
+@media (max-height:700px){
+  body[data-screen="scr-story"] #story-stage{min-height:248px}
+  body[data-screen="scr-story"] #story-textbox{min-height:104px}
+  body[data-screen="scr-story"] #story-text{min-height:48px;font-size:15px}
+  body[data-screen="scr-story"] #story-choices button{min-height:52px;font-size:14px}
+  body[data-screen="scr-story"] #story-choices button.train{min-height:58px}
+}
+@media (max-width:380px){
+  body[data-screen="scr-story"] #story-info{width:48%;padding:7px 8px}
+  body[data-screen="scr-story"] #story-info-text{font-size:11.5px}
+  body[data-screen="scr-story"] #story-text{font-size:15px}
+  body[data-screen="scr-story"] #story-choices{gap:6px}
+  body[data-screen="scr-story"] #story-choices button{font-size:14px;border-radius:24px}
+  body[data-screen="scr-story"] #story-loadbar > button,
+  body[data-screen="scr-story"] #story-loadbar > .file-pick{font-size:10.5px}
+}
+@media (min-width:760px){
+  body[data-screen="scr-story"] #story-stage{min-height:420px}
+  body[data-screen="scr-story"] #story-stage #story-hero-wrap{width:320px}
+  body[data-screen="scr-story"] #story-info{width:240px}
+  body[data-screen="scr-story"] #story-text{font-size:17px}
+}
+
+/* ============================================================
+   v328 背景の描き込み(ストーリー)
+   既存のドット絵の色・夜の雰囲気のまま、場面ごとに遠景・
+   小物・床の質感を静的なCSSグラデーション(硬い段差=ドット感)
+   で描き込む。アニメーションは増やさず、描画負荷はほぼ不変。
+   キャラと右カードの読みやすさを優先し、遠景は暗めに置く。
+   ============================================================ */
+body[data-screen="scr-story"] #story-scene-bg::before,
+body[data-screen="scr-story"] #story-scene-bg::after{
+  content:"";position:absolute;left:0;right:0;pointer-events:none;
+}
+body[data-screen="scr-story"] #story-scene-bg::before{top:0;height:76%}
+body[data-screen="scr-story"] #story-scene-bg::after{bottom:0;height:26%}
+/* 客席・休む・祭り・結末: 客席の段々、提灯の列、座席の背 */
+body[data-screen="scr-story"] #story-stage[data-scene="seats"] #story-scene-bg,
+body[data-screen="scr-story"] #story-stage[data-scene="rest"] #story-scene-bg{
+  background:linear-gradient(#0b1030 0 52%,#1b2450 52% 76%,#2a2140 76%);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="seats"] #story-scene-bg::before,
+body[data-screen="scr-story"] #story-stage[data-scene="rest"] #story-scene-bg::before,
+body[data-screen="scr-story"] #story-stage[data-scene="ending"] #story-scene-bg::before{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 30px,rgba(255,233,163,.55) 30px 34px,transparent 34px 64px),
+    repeating-linear-gradient(90deg,transparent 0 22px,rgba(168,184,232,.35) 22px 30px,transparent 30px 54px),
+    linear-gradient(transparent 62%,rgba(10,16,48,.8) 62% 76%,rgba(16,24,64,.88) 76% 90%,rgba(22,32,80,.94) 90%);
+  background-size:100% 12%,100% 16%,100% 100%;
+  background-position:0 8%,0 66%,0 0;background-repeat:no-repeat;
+}
+body[data-screen="scr-story"] #story-stage[data-scene="seats"] #story-scene-bg::after,
+body[data-screen="scr-story"] #story-stage[data-scene="rest"] #story-scene-bg::after,
+body[data-screen="scr-story"] #story-stage[data-scene="ending"] #story-scene-bg::after{
+  background:
+    repeating-linear-gradient(90deg,#24306b 0 34px,#060b1d 34px 38px,#1a2450 38px 72px,#060b1d 72px 76px),
+    linear-gradient(#2a2140,#1c1530);
+  background-size:100% 46%,100% 100%;background-position:0 100%,0 0;background-repeat:no-repeat;
+}
+body[data-screen="scr-story"] #story-stage[data-scene="festival"] #story-scene-bg,
+body[data-screen="scr-story"] #story-stage[data-scene="ending"] #story-scene-bg{
+  background:
+    radial-gradient(circle at 18% 18%,rgba(255,184,77,.28) 0 30px,transparent 31px),
+    radial-gradient(circle at 82% 14%,rgba(255,110,122,.24) 0 26px,transparent 27px),
+    linear-gradient(#2a1042 0 52%,#5e1b4d 52% 74%,#3d2812 74%);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="festival"] #story-scene-bg::before{
+  background:
+    repeating-linear-gradient(90deg,#ff6e7a 0 12px,transparent 12px 34px,#ffb84d 34px 46px,transparent 46px 68px),
+    repeating-linear-gradient(90deg,#ffd93b 0 10px,transparent 10px 30px,#57b6ff 30px 40px,transparent 40px 60px),
+    linear-gradient(transparent 62%,rgba(42,16,66,.9) 62% 80%,rgba(58,24,60,.95) 80%);
+  background-size:100% 22px,100% 18px,100% 100%;
+  background-position:0 10%,0 24%,0 0;background-repeat:no-repeat;
+}
+body[data-screen="scr-story"] #story-stage[data-scene="festival"] #story-scene-bg::after{
+  background:
+    repeating-linear-gradient(90deg,#6e4e2c 0 42px,#4a341e 42px 46px),
+    linear-gradient(#3d2812,#2c1c0c);
+  background-size:100% 30%,100% 100%;background-position:0 0,0 0;background-repeat:no-repeat;
+}
+/* 机・座学: 本棚、窓、ランプの明かり、机の木目 */
+body[data-screen="scr-story"] #story-stage[data-scene="desk"] #story-scene-bg,
+body[data-screen="scr-story"] #story-stage[data-scene="study"] #story-scene-bg{
+  background:
+    radial-gradient(circle at 78% 30%,rgba(255,217,75,.30) 0 34px,rgba(255,217,75,.08) 35px 64px,transparent 65px),
+    linear-gradient(#141034 0 55%,#2a1c3d 55% 76%,#3d2812 76%);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="desk"] #story-scene-bg::before,
+body[data-screen="scr-story"] #story-stage[data-scene="study"] #story-scene-bg::before{
+  background:
+    repeating-linear-gradient(90deg,#7a4a6e 0 9px,#3a55a0 9px 18px,#8a6d2f 18px 26px,#2e7d4f 26px 35px,#5e1b4d 35px 44px),
+    repeating-linear-gradient(0deg,transparent 0 52px,#241536 52px 58px),
+    linear-gradient(rgba(20,16,52,.25),rgba(20,16,52,.55));
+  background-size:34% 62%,34% 62%,34% 62%;
+  background-position:0 8%,0 8%,0 8%;background-repeat:no-repeat;
+  box-shadow:inset 0 0 0 3px rgba(6,11,29,.6);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="desk"] #story-scene-bg::after,
+body[data-screen="scr-story"] #story-stage[data-scene="study"] #story-scene-bg::after{
+  background:
+    repeating-linear-gradient(90deg,rgba(255,233,163,.14) 0 3px,transparent 3px 54px),
+    repeating-linear-gradient(0deg,#5a3d22 0 10px,#4a341e 10px 20px,#3d2812 20px 30px);
+}
+/* 特訓場まわり: 柵、木立、地面の線 */
+body[data-screen="scr-story"] #story-stage[data-scene="yard"] #story-scene-bg,
+body[data-screen="scr-story"] #story-stage[data-scene="run"] #story-scene-bg,
+body[data-screen="scr-story"] #story-stage[data-scene="steps"] #story-scene-bg,
+body[data-screen="scr-story"] #story-stage[data-scene="bold"] #story-scene-bg{
+  background:
+    radial-gradient(circle at 84% 16%,rgba(255,243,176,.35) 0 24px,transparent 25px),
+    linear-gradient(#123a5e 0 52%,#1b5e6b 52% 74%,#5a4632 74% 78%,#3d2c1c 78%);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="yard"] #story-scene-bg::before,
+body[data-screen="scr-story"] #story-stage[data-scene="run"] #story-scene-bg::before,
+body[data-screen="scr-story"] #story-stage[data-scene="steps"] #story-scene-bg::before,
+body[data-screen="scr-story"] #story-stage[data-scene="bold"] #story-scene-bg::before{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 18px,rgba(13,46,38,.95) 18px 34px,transparent 34px 58px),
+    repeating-linear-gradient(90deg,#6e4e2c 0 6px,transparent 6px 46px),
+    linear-gradient(transparent 66%,rgba(13,46,38,.9) 66% 78%,transparent 78%);
+  background-size:100% 30%,100% 16%,100% 100%;
+  background-position:0 40%,0 84%,0 0;background-repeat:no-repeat;
+}
+body[data-screen="scr-story"] #story-stage[data-scene="yard"] #story-scene-bg::after,
+body[data-screen="scr-story"] #story-stage[data-scene="run"] #story-scene-bg::after,
+body[data-screen="scr-story"] #story-stage[data-scene="steps"] #story-scene-bg::after,
+body[data-screen="scr-story"] #story-stage[data-scene="bold"] #story-scene-bg::after{
+  background:
+    repeating-linear-gradient(90deg,rgba(238,243,255,.35) 0 22px,transparent 22px 52px),
+    repeating-linear-gradient(0deg,#4a3a28 0 8px,#3d2c1c 8px 16px);
+  background-size:100% 5px,100% 100%;background-position:0 34%,0 0;background-repeat:no-repeat;
+}
+/* 打ち込み場: 道場の壁パネルと垂れ幕 */
+body[data-screen="scr-story"] #story-stage[data-scene="hit"] #story-scene-bg{
+  background:
+    radial-gradient(circle at 50% 24%,rgba(255,233,163,.20) 0 44px,transparent 45px),
+    linear-gradient(#3d1428 0 52%,#6e2c20 52% 76%,#2c160e 76%);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="hit"] #story-scene-bg::before{
+  background:
+    repeating-linear-gradient(90deg,rgba(6,11,29,.5) 0 4px,transparent 4px 64px),
+    repeating-linear-gradient(0deg,rgba(6,11,29,.45) 0 4px,transparent 4px 54px),
+    linear-gradient(90deg,transparent 42%,#f5edd8 42% 58%,transparent 58%);
+  background-size:100% 72%,100% 72%,100% 46%;
+  background-position:0 0,0 0,0 0;background-repeat:no-repeat;
+}
+body[data-screen="scr-story"] #story-stage[data-scene="hit"] #story-scene-bg::after{
+  background:repeating-linear-gradient(90deg,#8a6238 0 46px,#6e4e2c 46px 50px);
+}
+/* 静寂・深海: 水面のきらめき、岩、草・サンゴ */
+body[data-screen="scr-story"] #story-stage[data-scene="meditate"] #story-scene-bg,
+body[data-screen="scr-story"] #story-stage[data-scene="sea"] #story-scene-bg{
+  background:
+    radial-gradient(circle at 24% 18%,rgba(126,232,216,.20) 0 30px,transparent 31px),
+    linear-gradient(#04122e 0 58%,#07304d 58% 80%,#0a4d5e 80%);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="meditate"] #story-scene-bg::before,
+body[data-screen="scr-story"] #story-stage[data-scene="sea"] #story-scene-bg::before{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 26px,rgba(191,239,255,.55) 26px 34px,transparent 34px 66px),
+    repeating-linear-gradient(90deg,transparent 0 40px,rgba(126,232,216,.4) 40px 47px,transparent 47px 92px),
+    linear-gradient(transparent 70%,rgba(4,26,46,.92) 70% 84%,rgba(6,38,60,.95) 84%);
+  background-size:100% 6px,100% 5px,100% 100%;
+  background-position:0 62%,0 72%,0 0;background-repeat:no-repeat;
+}
+body[data-screen="scr-story"] #story-stage[data-scene="meditate"] #story-scene-bg::after,
+body[data-screen="scr-story"] #story-stage[data-scene="sea"] #story-scene-bg::after{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 20px,#0d7a5a 20px 25px,transparent 25px 52px,#ff7a9e 52px 57px,transparent 57px 88px),
+    linear-gradient(#0a4d5e,#06334e);
+  background-size:100% 58%,100% 100%;background-position:0 100%,0 0;background-repeat:no-repeat;
+}
+/* 帰り道: 家々の窓明かりと石畳 */
+body[data-screen="scr-story"] #story-stage[data-scene="corridor"] #story-scene-bg{
+  background:
+    radial-gradient(circle at 16% 22%,rgba(255,217,75,.24) 0 26px,transparent 27px),
+    linear-gradient(#0b1030 0 56%,#1b2450 56% 76%,#232a4a 76%);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="corridor"] #story-scene-bg::before{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 18px,rgba(255,217,75,.55) 18px 24px,transparent 24px 54px),
+    repeating-linear-gradient(90deg,#141d47 0 56px,#0a1030 56px 64px,#1a2450 64px 118px,#0a1030 118px 126px),
+    repeating-linear-gradient(0deg,transparent 0 30px,rgba(6,11,29,.6) 30px 35px);
+  background-size:100% 34%,100% 52%,100% 52%;
+  background-position:0 30%,0 24%,0 24%;background-repeat:no-repeat;
+}
+body[data-screen="scr-story"] #story-stage[data-scene="corridor"] #story-scene-bg::after{
+  background:
+    repeating-linear-gradient(90deg,rgba(168,184,232,.30) 0 3px,transparent 3px 44px),
+    repeating-linear-gradient(0deg,#2a3560 0 12px,#232a4a 12px 24px);
+}
+/* 飛行船: 甲板、柵、雲海 */
+body[data-screen="scr-story"] #story-stage[data-scene="ship"] #story-scene-bg{
+  background:
+    radial-gradient(circle at 80% 16%,rgba(255,243,176,.4) 0 26px,transparent 27px),
+    linear-gradient(#0e4d6b 0 54%,#2a7a8c 54% 74%,#5a3d22 74%);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="ship"] #story-scene-bg::before{
+  background:
+    repeating-linear-gradient(90deg,transparent 0 34px,rgba(255,255,255,.75) 34px 66px,transparent 66px 104px),
+    repeating-linear-gradient(90deg,#4a341e 0 5px,transparent 5px 40px),
+    linear-gradient(transparent 78%,rgba(42,122,140,.9) 78%);
+  background-size:100% 12%,100% 14%,100% 100%;
+  background-position:0 58%,0 84%,0 0;background-repeat:no-repeat;
+}
+body[data-screen="scr-story"] #story-stage[data-scene="ship"] #story-scene-bg::after{
+  background:
+    repeating-linear-gradient(90deg,#6e4e2c 0 40px,#4a341e 40px 44px),
+    linear-gradient(#5a3d22,#3d2812);
+  background-size:100% 100%,100% 100%;
+}
+/* 試合場・公式戦・決勝: 観客席、垂れ幕、スポットライト、リング */
+body[data-screen="scr-story"] #story-stage[data-scene="arena"] #story-scene-bg,
+body[data-screen="scr-story"] #story-stage[data-scene="gate"] #story-scene-bg{
+  background:
+    radial-gradient(72% 34% at 50% 88%,#3a55a0 0 58%,transparent 59%),
+    linear-gradient(#160b2e 0 54%,#2a1442 54% 76%,#1a2a5e 76%);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="final"] #story-scene-bg{
+  background:
+    radial-gradient(72% 34% at 50% 88%,#8a2a4d 0 58%,transparent 59%),
+    radial-gradient(circle at 50% 12%,rgba(255,217,75,.26) 0 36px,transparent 37px),
+    linear-gradient(#0a0618 0 54%,#241038 54% 76%,#141d47 76%);
+}
+body[data-screen="scr-story"] #story-stage[data-scene="arena"] #story-scene-bg::before,
+body[data-screen="scr-story"] #story-stage[data-scene="gate"] #story-scene-bg::before,
+body[data-screen="scr-story"] #story-stage[data-scene="final"] #story-scene-bg::before{
+  background:
+    repeating-linear-gradient(90deg,#e04b3a 0 14px,transparent 14px 40px,#ffd94d 40px 54px,transparent 54px 80px,#57b6ff 80px 94px,transparent 94px 120px),
+    repeating-linear-gradient(90deg,rgba(238,243,255,.5) 0 4px,transparent 4px 18px),
+    repeating-linear-gradient(0deg,transparent 0 22px,rgba(6,11,29,.55) 22px 27px),
+    linear-gradient(transparent 46%,rgba(22,11,46,.92) 46% 68%,transparent 68%);
+  background-size:100% 20px,100% 24%,100% 24%,100% 100%;
+  background-position:0 8%,0 44%,0 44%,0 0;background-repeat:no-repeat;
+}
+body[data-screen="scr-story"] #story-stage[data-scene="arena"] #story-scene-bg::after,
+body[data-screen="scr-story"] #story-stage[data-scene="gate"] #story-scene-bg::after,
+body[data-screen="scr-story"] #story-stage[data-scene="final"] #story-scene-bg::after{
+  background:
+    repeating-linear-gradient(0deg,transparent 0 14px,rgba(255,217,75,.65) 14px 17px,transparent 17px 30px),
+    repeating-linear-gradient(90deg,rgba(168,184,232,.22) 0 3px,transparent 3px 48px),
+    linear-gradient(#1a2a5e,#101c42);
+  background-size:100% 52%,100% 100%,100% 100%;
+  background-position:0 0,0 0,0 0;background-repeat:no-repeat;
+}
