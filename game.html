@@ -1,17 +1,179 @@
 <!doctype html>
 <html lang="ja">
-<head><script src="assets/b64-fallback-v305.js"></script>
+<head><script src="assets/b64-fallback-v328.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>Museオートバトル v305「月あかり杯・最後の一席」</title>
+<title>Museオートバトル v328「星まつり杯・おかえり、星降る街へ」</title>
 <script>
 /* ゲームのバージョン表記(2026-12-12追加)。画面右上のバッジに表示する。
    【更新時の約束】このゲームを編集して新しい版を出すたびに、ここを
    artifactの版番号と一致させて+1すること(例: 次の更新では"v189")。
-   表記はこの1か所だけを変えれば追従する。v134の次の版としてv135から開始 */
-window.GAME_VERSION="v305";
+   表記はこの1か所だけを変えれば追従する。v134の次の版としてv135から開始。
+   v308(2026-12-25): 「読み込みに失敗」対策。assetsのファイル名は
+   わざとv307のまま変えなかった。版ごとに全ファイル名を変えて旧版を
+   消すと、古いindex.htmlがキャッシュに残った端末でJS/CSSが全部
+   404になり起動できなくなるため。名前を変える時は旧版ファイルも
+   assetsに残すこと。
+   v309(2026-12-25): assets名をv309へ統一。ただしv308の対策を
+   壊さないよう、旧v307ファイルもassetsに残してある（古い
+   index.htmlがキャッシュに残った端末でも404にならない）。
+   次に名前を変える時も、旧版ファイルをassetsに残すこと
+   v310(2026-12-25): 音楽・効果音をチップチューン工房2産へ差し替え
+   (assets/chipaudio-v310.js、WebAudio生成・音源ファイルなし)。
+   ステージとストーリー舞台は曲の色味に合わせて変わる。
+   旧v309/v307ファイルと旧mp3はassetsに残置(古いindex.html対策)。
+   v311(2026-12-25): 軽量化。見た目・仕様・セーブ互換は不変。
+   未参照の旧v307/v309一式と旧mp3をarchiveへ退避し、配信JS/CSSを
+   minify。旧v310一式はassetsに残置(古いindex.html対策)。
+   v312(2026-12-25): 音の途切れ対策。BGM先読み0.18秒→0.90秒
+   (25ms間隔)、曲切替・消音は世代gainで先読み分を即停止、
+   同時発音上限を実際に効かせ、1音ごとのノード生成を約3割削減、
+   残響インパルス短縮、AudioContextはlatencyHint balanced。
+   曲・効果音の割り当て、見た目、セーブ互換は不変。
+   旧v311一式はassetsに残置+archive-v311へ退避、v310はarchiveへ。
+   v313(2026-12-25): 効果音だけ差し替え前(v309以前のse-*.mp3 35件)へ
+   復帰。音楽は工房2産のまま、ステージの曲合わせも維持。途切れ対策を
+   さらに強化(BGM先読み0.90秒→1.50秒、同時発音上限を少し下げ、
+   フィルタ共有でノード生成削減、残響0.65秒ステレオ→0.45秒モノラル、
+   効果音mp3は優先順に少しずつ読み込み)。セーブ互換・見た目不変。
+   旧v312一式はassetsに残置+archive-v312へ退避、v311はarchiveへ。
+   v314(2026-12-25): 音の途切れと効果音の音ズレ対策。先読み延長では
+   直らなかったため、BGMは1ループ分をOfflineAudioContextで事前に
+   レンダリングしてバッファ再生に変更(再生中の音声スレッドは
+   バッファ+gainだけ。レンダリング中は先読み再生で繋ぐ)。
+   AudioContextはlatencyHint balanced→interactiveへ戻し、効果音が
+   絵より遅れるのを防ぐ。効果音mp3の読み込みはシート完了待ちをやめ
+   開始直後から優先順に同時3件。曲の割り当て・見た目・セーブ互換は不変。
+   旧v313一式はassetsに残置+archive-v313へ退避、v312はarchiveへ。
+   v315(2026-12-26): ストーリーのテーマを「観てるよ、が力になる」に
+   決め直し。章立ては前編「迎えにいく」・後編「ふたりで挑む」・
+   最終章「決勝」だけにし、ラウンド表記(R1〜R20・第○夜)は画面から
+   消した(内部の進行管理とセーブ互換は不変。結末のR21/20表示も解消)。
+   「席」の設定は目的から外し、主人は客席から観て合図を一言届ける、
+   と平たく説明。新月カルテルは応援と合図を予約制にして観る自由を
+   奪う組織として書き直し。イベントは章ごとに顔ぶれを変え、カルテル・
+   仲間・観客に絡むものを優先、直近30件を避けて繰り返しを減らした。
+   テルシアンと照子をv99キャラデータに差し替え(シート
+   ss-terushian-v99-{a,b}.webp / ss-teruko-v99-{a,b}.webp、技・セリフ・
+   能力・プロフィール。ID不変でセーブ互換維持。照子の試合セリフは
+   添付が同文の繰り返しのため添付を先頭に既存を後ろへ残した)。
+   音楽は工房2産、効果音は差し替え前のmp3、v314のBGM事前レンダリング
+   と低遅延設定は維持。旧v314一式はassetsに残置+archive-v314へ退避、
+   v313はarchive-old-assets-v315へ。
+   v316(2026-12-26): 音楽を作り直し(重ね編成)。主旋律以外が各1つで
+   広がりが弱かったので、ベース2台+サブ、ドラム二重化+小物、ハモリ
+   2台、アルペジオ2台+エコー、コード刻み2台+裏拍コンピング、対旋律
+   (フルート/クラリネット/ホルン等12種の新楽器)を追加。旋律・進行・
+   テンポ・曲の割り当て(ホーム/ステージ別/ストーリー場面別/新月
+   カルテル=悪の組織アジト)と主旋律8bit・繋がり約2%・調外ゼロ・
+   パッド系不使用は維持。既存パートを少し下げて全体の音量はほぼ同じ。
+   効果音は差し替え前のmp3のまま、v314の事前レンダリングと低遅延
+   設定も維持。旧v315一式はassetsに残置+archive-v315へ退避、
+   v314はarchive-old-assets-v316へ。
+   v317(2026-12-26): 試合中のテキストボックスを拡大（高さ56→72、
+   顔グラ・話者名・セリフ文字も大きく。表示高は通常60px・背の高い
+   画面で72px）。スキル6枠装備画面は上部に常時見える
+   「◀ 保存して戻る」を追加し、候補だけスクロールする形を
+   再描画のたびに保つよう修正（閉じる導線が画面外へ押し出されて
+   戻れなくなる不具合対策。Escでも戻れる）。
+   音楽・効果音・ストーリー・セーブ互換は維持。旧v316一式は
+   assetsに残置+archive-v316へ退避。
+   v318(2026-12-26): 観客リクエスト戦と月よみ予言戦を削除
+   （入口・画面・説明・モード処理。セーブ形式は不変で、旧セーブの
+   記録が残っていても落ちない）。ミニゲームの名前を
+   「かんたんバトル」に変更（入口・画面名・説明・曲名）。
+   マダム・ミカヅキはストーリー登場として残し、予言戦画面への
+   配置だけ外した。音楽・効果音・ストーリー・テキストボックス
+   拡大・スキル画面の戻る導線は維持。旧v317一式はassetsに残置
+   +archive-v317へ退避、v315はarchive-old-assets-v317へ。
+   v319(2026-12-26): ストーリーモードの向きそろえ。棒立ち・表情
+   コマだけ左寄りに描かれたキャラ(照子v99・ルナちゃん)が主人公
+   (左)で相手と逆を向いて見えたため、表示側で主人公は右向き・
+   相手は左向きに反転してそろえた(story側のみ。試合・ホーム・
+   顔グラは不変。テルシアン等正面〜右向きの主人公は無反転)。
+   音楽・効果音・ストーリー・セーブ互換は維持。旧v318一式は
+   assetsに残置+archive-v318へ退避。
+   v320(2026-12-26): 音まわり全体の修正。曲はチップチューン工房2で
+   ゼロから作り直した新曲21曲に差し替え(旋律・進行・編成を一新、
+   スネア弱め、ウッドベース/シンセベース追加、副旋律追加。
+   ホーム/ステージ別/ストーリー場面別/新月カルテルの割り当ては
+   維持)。効果音は元のse-*.mp3のまま、同時発音の上限を
+   効果音5→12・全体8→16へ上げて重なった音が落ちる/止まるのを
+   減らした。重さ対策として加速版BGMの先焼きを試合開始直後から
+   壁・低HPが近づいた頃へ後ろ倒し、レンダリング予約を8ステップ
+   刻み+開始250ms遅延、chipTickをバッファ再生中100ms間隔へ、
+   命令UI更新を毎フレーム→80ms間隔へ間引いた(技発動の効果音
+   確認だけ毎フレーム維持)。ストーリー向き修正・セーブ互換は
+   維持。旧v319一式はassetsに残置+archive-v319へ退避。
+   v321(2026-12-26): ストーリーに特訓描写を追加。後編の練習選択
+   (白線・二拍・鏡・合図)と通常回の「特訓」「一緒に練習する」で、
+   選んだ種類ごとに舞台(走路・打ち込み場・座学・静寂・ステップ場・
+   門の前)・色味・BGM・小道具・既存シートのモーション(dash/attack/
+   charge/guard等)・効果音・コーチ役の内蔵キャラの声かけが変わる
+   描写シーンを挟む。特訓2回目と5回目には新月カルテルの「予約済」
+   札が小道具に貼られる小場面も入る。能力変動は従来どおり情報欄と
+   「能力」表示に分離し、数値・調子・技候補・セーブ互換・音楽と
+   効果音・向き修正は不変。旧v320一式はassetsに残置+archive-v320
+   へ退避。
+   v322(2026-12-26): 条件を満たしたら出せる強いコマンド技を6つ追加。
+   げんき/ちから/かしこさ/こころ/すばやさ/ゆうきのどれか1つが
+   70を超えたキャラだけ、その技がリーチする(未達でも装備はできる
+   が発動しない)。判定は表示ステータス(基礎+育成/割り振り/武器
+   補正)。戦闘条件+指定命令1回で一度だけ発動、再発動は条件が
+   外れて再び揃うまで不可、クールダウン10秒(通常技は6秒)。
+   装備画面と試合中の技帯に条件と今の値が出る。CPUも条件を
+   満たす時だけ強い技を装備することがある。音楽・効果音・
+   ストーリー・セーブ互換は不変。旧v321一式はassetsに残置+
+   archive-v321へ退避。
+   v323(2026-12-26): 強いコマンド技6つの発動条件を、対応
+   ステータス70超えから80超えに変更(装備画面・試合中の技帯・
+   説明文も80超えに統一)。音楽・効果音・ストーリー・セーブ
+   互換は不変。旧v322一式はassetsに残置+archive-v322へ退避。
+   v324(2026-12-27): PDF「おかえり、星降る街へ」育成モード改修を実行。
+   全40ターン・5期の星まつり杯を新モードとして追加(育成ホーム/練習・休む・
+   遊ぶ・仕事・おでかけ・スキル/仕事と購入/イベント抽選60%/共通シナリオ+
+   テルシアン固有編5話+固有JSON取り込み/結末3種・アルバム)。ドット絵は
+   既存シートとピクセルUIのまま。既存ストーリー(前編・後編・最終章/新月
+   カルテル/特訓描写)、強いコマンド技80超え、命令じゃんけん、音楽・効果音、
+   既存セーブは不変で残し、星まつり杯は別キーで保存。旧v323一式はassetsに
+   残置+archive-v323へ退避。
+   v325(2026-12-27): 軽量化+バグチェック。星まつり杯JS/CSSを入口で
+   遅延読込にし、旧v316〜v323一式と未参照v95シートをarchiveへ退避
+   (旧v324一式はassetsに残置+archive-v324へ退避)。星まつり杯の指定
+   試合が「テストマッチ」と表示される不具合、相手名の同キャラ混線、
+   期限ターンに通常行動で逃げられる不具合、再読み込みで行動報酬が
+   二重になる/結末記録が消える不具合を修正。セーブキー・互換は不変。
+   v326(2026-12-27): 星まつり杯の演出・UI改善。読み込んだキャラを
+   相棒に選べるようにし、育成トップは部屋の背景でくつろぐ姿+来客+
+   吹き出し+丸コマンド、特訓は舞台背景+相手キャラ+成果表示。
+   本体JS/CSSはv325のまま、星まつり杯だけv326へ。セーブ互換は不変。
+   v327(2026-12-27): 音の途切れと重さの修正。BGM事前レンダリングが
+   1ループ全ノード一括のため終わらず(実測30秒以上)、ずっと重い
+   繋ぎ再生のままだったのが主因。1小節ずつの分割レンダリングにし、
+   曲切替時は旧曲の焼きを小節の切れ目で捨てる。繋ぎ再生の先読み
+   0.40→0.90秒、AudioContext停止時の自動再開、加速版の先焼きは
+   通常版が焼けてから。星まつり杯の意図先読みが旧v325を取っていた
+   無駄も修正。旧v324一式をassetsからarchiveへ退避(旧v325/v326は
+   古いindex.html対策でassetsに残置)。曲・効果音・見た目・
+   セーブ互換は不変。
+   v328(2026-12-27): ストーリー画面をイメージ画像の構造へ寄せた
+   (上に章・調子のピル、右にステータスカード、中央左に大きい
+   キャラ、下に吹き出しセリフと丸いコマンド。ドット絵・セリフ
+   常表示・話者顔グラ・能力表示の分離は維持)。背景も描き込み:
+   ストーリー場面・星まつり杯の部屋と場面・バトル舞台の遠景や
+   小物や床を、既存ドット絵の雰囲気のまま静的描画で追加。
+   音はやり方を変更:
+   1ループ全部焼けるまでの重い繋ぎ再生をやめ、小節バッファが
+   焼けた分から再生。曲切替時は今の曲を鳴らし続けたまま次の曲の
+   頭を焼いてクロスフェードし、無音も間引きも挟まない。先焼き
+   より今ほしい曲を優先し、ライブ用残響・ディレイは使わない間
+   回路から外す。効果音の低遅延・消音・二重再生なしは維持。
+   旧v327はarchive-v327-srcへ退避(旧ファイルはassetsに残置)。
+   セーブ互換は不変。 */
+
+window.GAME_VERSION="v328";
 </script>
 <script>
 /* 起動中表示(v157): 単一HTMLではシート/BGMのdata URLが大きく、
@@ -29,12 +191,63 @@ window.__bootAt=Date.now(); window.__uiReady=false; window.__bootTapId=null;
     +"pointer-events:none;max-width:92vw;text-align:center";
   el.textContent="読み込み中… 0秒（まだ失敗じゃないよ）";
   (document.documentElement||document).appendChild(el);
+  /* v308: 読み込み失敗を検知して回復できるようにする。
+     本体JSが1つでも404/回線エラーになると初期化されず、この表示が
+     永遠に秒数を数えるだけだった。失敗したファイル名を出して、
+     キャッシュを避けた再読込を1回だけ自動で試し、それでも駄目なら
+     ボタンで読み直せるようにする。初期化が完了すれば本体側が
+     この要素ごと外すので、遅い回線で後から起動しても問題ない */
+  var failShown=false, jsError=null;
+  function reloadFresh(){
+    try{
+      var u=new URL(location.href);
+      u.searchParams.set("r",Date.now().toString(36));
+      location.replace(u.toString());
+    }catch(e){ location.reload(); }
+  }
+  function showFail(msg){
+    if(failShown||window.__uiReady) return;
+    failShown=true;
+    el.style.pointerEvents="auto";
+    el.textContent="";
+    var m=document.createElement("div"); m.textContent=msg;
+    var btn=document.createElement("button");
+    btn.type="button"; btn.textContent="もう一度読み込む";
+    btn.style.cssText="margin-top:8px;padding:10px 20px;font:inherit;"
+      +"background:#ffd94d;color:#231a00;border:3px solid #000;cursor:pointer";
+    btn.onclick=reloadFresh;
+    el.appendChild(m); el.appendChild(btn);
+  }
+  window.addEventListener("error",function(e){
+    if(window.__uiReady) return;
+    var t=e.target;
+    if(t&&t.tagName==="SCRIPT"&&t.src){
+      var name=t.src.split("/").pop().split("?")[0];
+      var already=false;
+      try{ already=new URL(location.href).searchParams.has("r"); }catch(e2){}
+      showFail("読み込みに失敗したよ（"+name+"）。"
+        +(already?"回線を確認して、もう一度読み込んでみてね。"
+                  :"古いキャッシュのせいかもしれない。自動で読み直すよ…"));
+      if(!already) setTimeout(reloadFresh,900);
+    }else if(e.message&&!jsError){
+      jsError=String(e.message).slice(0,120);
+      setTimeout(function(){
+        if(!window.__uiReady)
+          showFail("起動で止まったよ（"+jsError+"）。もう一度読み込んでみてね。");
+      },4000);
+    }
+  },true);
   window.__bootTimer=setInterval(function(){
+    if(failShown||window.__uiReady) return;
     var sec=Math.floor((Date.now()-window.__bootAt)/1000);
+    if(sec>=20){
+      showFail("読み込みが"+sec+"秒止まってるよ。"
+        +"回線かキャッシュのせいかもしれない。もう一度読み込んでみてね。");
+      return;
+    }
     el.textContent="読み込み中… "+sec+"秒（まだ失敗じゃないよ。"
       +(window.__bootTapId?"タップは受け付けたよ、準備できたら効くよ"
-        :"ボタンは押してOK、準備できたら効くよ")+"）"
-      +(sec>=30?"。長く止まる時はページを再読込してね":"");
+        :"ボタンは押してOK、準備できたら効くよ")+"）";
   },250);
   document.addEventListener("click",function(e){
     if(window.__uiReady||window.__bootTapId) return;
@@ -102,8 +315,8 @@ window.__earlySheets={};
      104コマシートと同じなので、A+Bで従来とピクセル完全一致する。
      [AのURL, Aの実バイト数, BのURL, Bの実バイト数]。シートを
      差し替えたらバイト数も更新すること(進捗率の分母になる) */
-  var MAP={terushian:["assets/ss-terushian-v95-opt-a.webp",108070,
-      "assets/ss-terushian-v95-opt-b.webp",393384],
+  var MAP={terushian:["assets/ss-terushian-v99-a.webp",193750,
+      "assets/ss-terushian-v99-b.webp",563058],
     pikuta:["assets/ss-pikuta-v26-fix-a.webp",44432,
       "assets/ss-pikuta-v26-fix-b.webp",254628],
     babita:["assets/ss-babita-commander-a.webp",49280,
@@ -112,8 +325,8 @@ window.__earlySheets={};
       "assets/ss-telshaan-v96zero-opt-b.webp",701954],
     telshaanWeapon:["assets/ss-telshaan-v24-weapon-fix2-opt-a.webp",75446,
       "assets/ss-telshaan-v24-weapon-fix2-opt-b.webp",373750],
-    terukoV21:["assets/ss-teruko-v95-opt-a.webp",110302,
-      "assets/ss-teruko-v95-opt-b.webp",415706],
+    terukoV21:["assets/ss-teruko-v99-a.webp",192806,
+      "assets/ss-teruko-v99-b.webp",564302],
     terubird:["assets/ss-terubird-v18-facefix2-opt-a.webp",41708,
       "assets/ss-terubird-v18-facefix2-opt-b.webp",197114],
     "terushian-ex":["assets/ss-terushian-ex-a.webp",23238,
@@ -189,22 +402,22 @@ window.__battleBgmUrl="assets/bgm-battle-180.mp3";
 window.__earlyBattleBgm=null;
 </script>
 <!-- 本体CSS/JSはassetsへ分けて並行ダウンロードする。
-     編集先(可読版): archive-v305-src/ の *-v305.js・css（UI刷新層は ui-v305.css/js）。配信はminify版。
-     story/minigame/p2pは遅延読込。battle-v305.js・battle-ui-v305.js・
-     story-skills-v305.js / tempo-v305.js。P2Pは機能フラグ既定OFF。
+     編集先(可読版): archive-v325-src/ の *-v325.js・css（UI刷新層は ui-v325.css/js）。配信はminify版。
+     story/minigame/p2p/starは遅延読込。battle-v325.js・battle-ui-v325.js・
+     story-skills-v325.js / tempo-v325.js。P2Pは機能フラグ既定OFF。
      旧版ファイルはarchive-v295/へ別保管(削除ではない)。
      形式の詳しい説明はassets/notes-format.htmlへ移し開いた時だけ読む。
      
      ファイル名に版数を入れるのは旧JS/CSSのキャッシュ対策。
      本体JSのscriptタグはbody末尾に置くこと(DOM構築後に実行) -->
-<link rel="stylesheet" href="assets/game-v305.css">
-<link rel="stylesheet" href="assets/battle-v305.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/ui-v305.css">
-<link rel="stylesheet" href="assets/npc-v305.css">
-<link rel="stylesheet" href="assets/janken-v305.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/pikuta-v305.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="assets/growth-v305.css" media="print" onload="this.media='all'">
-<!-- v276軽量化: story/minigame/p2pのCSS・JSはそのモード入口で
+<link rel="stylesheet" href="assets/game-v325.css">
+<link rel="stylesheet" href="assets/battle-v325.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/ui-v325.css">
+<link rel="stylesheet" href="assets/npc-v325.css">
+<link rel="stylesheet" href="assets/janken-v325.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/pikuta-v325.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/growth-v325.css" media="print" onload="this.media='all'">
+<!-- v276軽量化: story/minigame/p2p/starのCSS・JSはそのモード入口で
      遅延読込する(下の__loadLazy)。初期表示では読まない -->
 </head>
 <body data-screen="scr-title">
@@ -220,7 +433,7 @@ window.__earlyBattleBgm=null;
       <li data-step="2">対戦</li><li data-step="3">作戦</li>
       <li data-step="4">試合</li><li data-step="5">結果</li>
     </ol>
-    <span id="game-version" aria-label="ゲームのバージョン">v305</span>
+    <span id="game-version" aria-label="ゲームのバージョン">v328</span>
     <button class="ghost" id="btn-test-restart" aria-label="ゲームを再起動する（テスト版専用）。保存データは消えません">↻</button>
   </div>
   <script>
@@ -259,7 +472,7 @@ window.__earlyBattleBgm=null;
         <div class="cmd-debug-head"><b>判定デバッグ（v232）</b>
         <button class="small ghost" id="btn-cmd-debug-close" aria-label="判定デバッグを閉じる">閉じる</button></div>
         <pre id="cmd-debug-body">まだ記録がないよ</pre>
-      </div><div id="request-banner" class="request-banner hidden" role="status" aria-live="polite"></div><div class="stage-overlay hidden" id="stage-overlay" role="group" aria-label="ゲーム画面内の操作"></div><div class="screen-wipe" id="screen-wipe" aria-hidden="true"></div><div class="title-story-row" id="title-story-row"><button class="primary" id="btn-story-free" aria-label="すぐ対戦。フリーマッチをおすすめ作戦で1タップ開始する">▶ すぐ対戦<small>フリーマッチ・おすすめ作戦で開始</small></button><button class="gold" id="btn-story-challenge">☾ ふたりで挑む<small>第2部・全20R「最後の一席」</small></button><button id="btn-story-meet">🌙 迎えにいく<small>第1部・席を空けて待つ</small></button><button class="ghost" id="btn-title-menu" aria-label="タイトル画面からメニュー画面へ進む">☰ メニュー<small>モードを選ぶ</small></button><button class="danger hidden" id="btn-story-restart">↺ 始めから<small>第1夜からやり直す（確認あり）</small></button></div></div>
+      </div><div id="mode-banner" class="mode-banner hidden" role="status" aria-live="polite"></div><div class="stage-overlay hidden" id="stage-overlay" role="group" aria-label="ゲーム画面内の操作"></div><div class="screen-wipe" id="screen-wipe" aria-hidden="true"></div><div class="title-story-row" id="title-story-row"><button class="primary" id="btn-story-free" aria-label="すぐ対戦。フリーマッチをおすすめ作戦で1タップ開始する">▶ すぐ対戦<small>フリーマッチ・おすすめ作戦で開始</small></button><button class="gold" id="btn-story-challenge">☾ ふたりで挑む<small>後編・最終章「月あかり杯」</small></button><button class="gold" id="btn-star-festival" aria-label="星まつり杯。全40ターンの育成モードを開く">★ 星まつり杯<small>全40ターン育成・一分間の放送</small></button><button id="btn-story-meet">🌙 迎えにいく<small>前編・相棒を迎える</small></button><button class="ghost" id="btn-title-menu" aria-label="タイトル画面からメニュー画面へ進む">☰ メニュー<small>モードを選ぶ</small></button><button class="danger hidden" id="btn-story-restart">↺ 始めから<small>後編のはじめからやり直す（確認あり）</small></button></div></div>
   <!-- v277 ホーム: 起動時からここ。月夜リングの相棒の下に
        すぐ対戦(次の相手つき)→物語/挑戦→友人戦・対戦モード→下端ナビ。
        各ボタンは既存入口への鏡で、遷移・セーブ経路は不変 -->
@@ -272,11 +485,15 @@ window.__earlyBattleBgm=null;
     <div class="h277-row2">
       <button type="button" id="home277-story">
         <span class="h277-main">物語を進める</span>
-        <small id="home277-story-sub">第1部・第2部 全20R</small>
+        <small id="home277-story-sub">前編・後編・最終章</small>
       </button>
       <button type="button" id="home277-challenge">
         <span class="h277-main">挑戦する</span>
         <small>月あかり杯・塔 ほか</small>
+      </button>
+      <button type="button" id="home277-star">
+        <span class="h277-main">★ 星まつり杯</span>
+        <small>全40ターン育成</small>
       </button>
     </div>
     <button type="button" id="home277-versus">
@@ -320,15 +537,14 @@ window.__earlyBattleBgm=null;
     <div class="menu-summary" id="menu-summary" role="group" aria-label="今日の状態。ランク残り、疲労、戦績、主人公の愛着"></div>
     <div class="menu-list" role="group" aria-label="メニュー項目">
       <button class="primary big menu-item" id="btn-menu-free" aria-label="フリーマッチ。作戦を選んで対戦する">▶ フリーマッチ<small>無制限</small></button>
-      <button class="gold menu-item" id="btn-menu-meet">🌙 迎えにいく<small>月あかり杯・第1部。席を空けて待つ練習</small></button>
-      <button class="danger menu-item hidden" id="btn-menu-restart">↺ ストーリーを始めから<small>第1夜からやり直す（確認あり）</small></button>
-      <button class="gold menu-item" id="btn-menu-challenge">☾ ふたりで挑む<small>月あかり杯「最後の一席」・全20Rの育成ストーリー</small></button>
+      <button class="gold menu-item" id="btn-menu-meet">🌙 迎えにいく<small>月あかり杯・前編。観て、合図をかける練習</small></button>
+      <button class="danger menu-item hidden" id="btn-menu-restart">↺ ストーリーを始めから<small>後編のはじめからやり直す（確認あり）</small></button>
+      <button class="gold menu-item" id="btn-menu-challenge">☾ ふたりで挑む<small>月あかり杯・後編と最終章の育成ストーリー</small></button>
+      <button class="gold menu-item" id="btn-menu-star" aria-label="星まつり杯。全40ターンの育成モードを開く">★ 星まつり杯<small>全40ターン育成・おかえり、星降る街へ</small></button>
       <button class="gold menu-item" id="btn-menu-friend" aria-label="友人戦を開く。1Pと2Pが交代で作戦を決め、両者の準備完了で始まる">友人戦<small>画面共有・1P/2P交代で作戦決め→両者準備完了で開始</small></button>
       <label class="file-pick gold menu-item menu-loadchar" id="btn-menu-loadchar"><span>自キャラを読み込む<small>画像入りJSON・ZIPもOK</small></span><input type="file" id="menu-charfile-input" multiple accept=".json,.png,.webp,.jpg,.jpeg,.gif,.zip,application/json,image/*,application/zip" aria-label="メニューから自キャラのファイルを読み込む。画像入りJSONやcharacter.json入りのZIPは1ファイル、画像なしJSONはcharacter.pngと一緒に選ぶ"></label>
       <button class="gold menu-item" id="btn-menu-cup" aria-label="月あかり杯を開く。3連勝で優勝のトーナメント。体力は持ち越し、勝つたび強化カード3択、決勝は観客予想50%未満の下剋上ボス戦">月あかり杯<small>NEW・3連勝トーナメント・体力持ち越し</small></button>
-      <button class="gold menu-item" id="btn-menu-request" aria-label="観客リクエスト戦を開く。観客のリクエスト3つを8秒以内にかなえてスコアとランクを狙う">観客リクエスト戦<small>NEW・リクエスト3つをかなえる</small></button>
-      <button class="gold menu-item" id="btn-menu-prophecy" aria-label="月よみ予言戦を開く。試合前に勝ち方の予言カードを1枚選んで、その通りに勝つと的中で高得点">月よみ予言戦<small>NEW・勝ち方を予言して的中を狙う</small></button>
-      <button class="gold menu-item" id="btn-menu-minigame" aria-label="ミニゲーム月あかりミニバトルを開く。作戦を選んで30秒の短い試合、今だ・守れ・必殺で介入する。本編の戦績や進行には影響しない">ミニゲーム<small>NEW・月あかりミニバトル・30秒の短い試合</small></button>
+      <button class="gold menu-item" id="btn-menu-minigame" aria-label="かんたんバトルを開く。作戦を選んで30秒の短い試合、今だ・守れ・必殺で介入する。本編の戦績や進行には影響しない">かんたんバトル<small>30秒の短い試合</small></button>
       <button class="menu-item" id="btn-menu-battle" aria-label="対戦モードを開く。ランクマッチなどから選べる">対戦モード<small>ランクなど</small></button>
       <button class="menu-item" id="btn-menu-hometime" aria-label="おうち時間を開く。主人公をなでたり遊んだり休んだりして、思い出帳を見られる">おうち時間<small>なでる／遊ぶ／休む・思い出帳</small></button>
       <button class="menu-item" id="btn-menu-rogue" aria-label="ローグライクを開く。月あかりの塔10階を登る。最初と各階クリアで強化3択、分岐で道を選び、アイテムも使える。5階の門番と10階の主はテルシ・エンペラー（巨大ボス、大技はパリィで止める）、初級・中級・上級とエンディングあり。中断して続きから再開できる">ローグライク<small>月あかりの塔・分岐・巨大ボス</small></button>
@@ -344,14 +560,14 @@ window.__earlyBattleBgm=null;
   </section>
 
 
-  <!-- ミニゲーム(v236): 試作157「月あかりミニバトル」を移植。
-       本編戦闘は置き換えず、これは別枠のミニゲーム。操作はこの枠内で完結 -->
-  <section id="scr-minigame" class="panel hidden" aria-label="ミニゲーム 月あかりミニバトル">
-    <h2 id="minigame-title" tabindex="-1" class="sr-only">ミニゲーム 月あかりミニバトル</h2>
+  <!-- かんたんバトル(v236導入・v318改名): 試作157の短い試合。
+       本編戦闘は置き換えず、これは別枠。操作はこの枠内で完結 -->
+  <section id="scr-minigame" class="panel hidden" aria-label="かんたんバトル">
+    <h2 id="minigame-title" tabindex="-1" class="sr-only">かんたんバトル</h2>
     <div id="mg-app" data-screen="strategy">
       <div id="mg-topbar">
-        <button class="iconbtn" id="mg-btn-menu" style="width:auto;padding:0 10px;font-size:14px" aria-label="ミニゲームを閉じてメニューへ戻る">◀ メニュー</button>
-        <span id="mg-ver">月あかりミニバトル</span>
+        <button class="iconbtn" id="mg-btn-menu" style="width:auto;padding:0 10px;font-size:14px" aria-label="かんたんバトルを閉じてメニューへ戻る">◀ メニュー</button>
+        <span id="mg-ver">かんたんバトル</span>
         <span class="sp"><img loading="lazy" decoding="async" id="mg-top-strat" src="assets/mini-icon-attack.png" alt="" hidden></span>
         <button class="iconbtn" id="mg-btn-pause" hidden aria-label="一時停止"></button><span id="mg-pause-slot" aria-hidden="true"></span><span id="mg-streak" aria-label="試合情報"></span>
         <button class="iconbtn" id="mg-btn-sound" aria-label="音のオン・オフ" aria-pressed="true"></button>
@@ -541,17 +757,6 @@ window.__earlyBattleBgm=null;
     </div>
   </section>
 
-  <!-- 観客リクエスト戦(v224): 操作はゲーム画面内オーバーレイが主 -->
-  <section id="scr-request" class="panel hidden">
-    <h2 id="request-title" tabindex="-1">観客リクエスト戦</h2>
-    <p class="matchup-summary" id="request-summary" aria-live="polite"></p>
-    <div class="menu-list" role="group" aria-label="観客リクエスト戦の操作">
-      <button class="primary big menu-item" id="btn-request-start" aria-label="観客リクエスト戦を開始する">▶ リクエスト戦スタート</button>
-      <button class="gold menu-item hidden" id="btn-request-retry" aria-label="相手を替えて観客リクエスト戦をもう一戦する">相手を替えてもう一戦</button>
-      <button class="ghost menu-item" id="btn-request-back" aria-label="メニュー画面に戻る">メニューへ戻る</button>
-    </div>
-  </section>
-
   <!-- 月あかり杯(v226/v227): 操作はゲーム画面内オーバーレイが主 -->
   <section id="scr-cup" class="panel hidden">
     <h2 id="cup-title" tabindex="-1">月あかり杯</h2>
@@ -560,17 +765,6 @@ window.__earlyBattleBgm=null;
       <button class="primary big menu-item" id="btn-cup-start" aria-label="月あかり杯の試合を開始する">▶ 試合スタート</button>
       <button class="gold menu-item hidden" id="btn-cup-retry" aria-label="相手を替えて月あかり杯をもう一回する">次の杯へ！もう一回</button>
       <button class="ghost menu-item" id="btn-cup-back" aria-label="メニュー画面に戻る">メニューへ戻る</button>
-    </div>
-  </section>
-
-  <!-- 月よみ予言戦(v228/v229検品修正): 操作はゲーム画面内オーバーレイが主 -->
-  <section id="scr-prophecy" class="panel hidden">
-    <h2 id="prophecy-title" tabindex="-1">月よみ予言戦</h2>
-    <p class="matchup-summary" id="prophecy-summary" aria-live="polite"></p>
-    <div class="menu-list" role="group" aria-label="月よみ予言戦の操作">
-      <button class="primary big menu-item" id="btn-prophecy-start" aria-label="月よみ予言戦を開始する">▶ 予言戦スタート</button>
-      <button class="gold menu-item hidden" id="btn-prophecy-retry" aria-label="相手と予言を替えて月よみ予言戦をもう一戦する">相手を替えてもう一戦</button>
-      <button class="ghost menu-item" id="btn-prophecy-back" aria-label="メニュー画面に戻る">メニューへ戻る</button>
     </div>
   </section>
 
@@ -602,7 +796,7 @@ window.__earlyBattleBgm=null;
       <button class="small ghost" id="btn-ura-menu" aria-label="メニュー画面に戻る">◀ メニューへ</button></div>
     <h1 id="home-title" tabindex="-1">Museオートバトル</h1>
     <p class="lead" style="margin-bottom:0" id="home-lead">戦うのはテルシアン自身。あなたは<b>戦う前に作戦を託すだけ</b>。（テスト版: 主人公は下で変更できるよ。初期値はテルシアン）</p>
-    <p class="first-guide" id="first-guide"><b>遊び方 v305</b>　作戦を4つから1つ託すだけ（性格6割・作戦4割）。試合中は赤いまだ！（グー）・黄崩せ！（チョキ）・青守れ！（パー）の3命令が基本で、三すくみはいまだ＞崩せ＞守れ＞いまだで、相手の命令とぶつかるとじゃんけん判定になり、相手の命令に勝っている間は少し強くなるよ（相性は体力ゲージのすぐ下・中央の小さい三角形。命令中は自分も相手もキャラの色で分かるよ）。押すと予約されて少し後に反映されるよ（次の命令まで通常2.0秒、自キャラの攻撃が伸び切る瞬間に合わせたSYNCで1.4秒・PERFECTで0.9秒に短縮。予約中の連打でやり直しは不可、命令なしでも自律で戦う）。スキルは6枠自由装備（★技／◇条件／+バフ）で、★技（コマンド技）は小さな要素だよ。技ごとの条件（間合いが遠い、相手が攻撃中など）が揃うとリーチになり、指定された命令を1回打つと一度だけ発動するよ。発動後は条件が一度外れて再び揃うまで出ないよ。条件とリーチは必殺/サポートボタンの下の帯に小さく出て、発動中のスキルと今の命令状態は体力ゲージのすぐ下・左右にアイコン付きで出て、命令状態は切れるまで一番上に表示され続けるよ。命令中は自分も相手もキャラが命令の色（いまだ=赤・崩せ=黄・守れ=青）に染まるよ。リーチ中は指定命令ボタンの色が少し濃くなって細い金枠が付くよ（強調は控えめ）。必殺とサポート/キョウメイは下のボタンで自分で撃てる。相手がスタンしたらいまだ！（グー）で専用追撃（1スタン1回）だよ。詳しくは下の「ルールの詳しい説明」へ。</p>
+    <p class="first-guide" id="first-guide"><b>遊び方 v326</b>　作戦を4つから1つ託すだけ（性格6割・作戦4割）。試合中は赤いまだ！（グー）・黄崩せ！（チョキ）・青守れ！（パー）の3命令が基本で、三すくみはいまだ＞崩せ＞守れ＞いまだで、相手の命令とぶつかるとじゃんけん判定になり、相手の命令に勝っている間は少し強くなるよ（相性は体力ゲージのすぐ下・中央の小さい三角形。命令中は自分も相手もキャラの色で分かるよ）。押すと予約されて少し後に反映されるよ（次の命令まで通常2.0秒、自キャラの攻撃が伸び切る瞬間に合わせたSYNCで1.4秒・PERFECTで0.9秒に短縮。予約中の連打でやり直しは不可、命令なしでも自律で戦う）。スキルは6枠自由装備（★技／◇条件／+バフ）で、★技（コマンド技）は小さな要素だよ。技ごとの条件（間合いが遠い、相手が攻撃中など）が揃うとリーチになり、指定された命令を1回打つと一度だけ発動するよ。★強の技は特定のステータスが80を超えたキャラだけリーチする強い技だよ（未達でも装備はできるけど発動しないよ。装備画面で今の値が見えるよ）。発動後は条件が一度外れて再び揃うまで出ないよ。条件とリーチは必殺/サポートボタンの下の帯に小さく出て、発動中のスキルと今の命令状態は体力ゲージのすぐ下・左右にアイコン付きで出て、命令状態は切れるまで一番上に表示され続けるよ。命令中は自分も相手もキャラが命令の色（いまだ=赤・崩せ=黄・守れ=青）に染まるよ。リーチ中は指定命令ボタンの色が少し濃くなって細い金枠が付くよ（強調は控えめ）。必殺とサポート/キョウメイは下のボタンで自分で撃てる。相手がスタンしたらいまだ！（グー）で専用追撃（1スタン1回）だよ。詳しくは下の「ルールの詳しい説明」へ。</p>
     <!-- 初見導線の近道(v141): 開始ボタンがホーム下部にありスマホで
          探す問題への対策。既存btn-quickとまったく同じ動作で、
          相手に合わせたおすすめ作戦で即開始する。既存ボタンも残す -->
@@ -847,7 +1041,7 @@ window.__earlyBattleBgm=null;
     </div>
     <div class="log" id="log" role="group" aria-label="試合実況（直近2行。重要な場面だけ読み上げます）"></div>
     </details><details class="fold battle-help-fold" style="margin-top:8px"><summary style="min-height:48px;font-size:13px">試合中の操作</summary>
-    <div class="foldbody">試合中の基本操作は赤いまだ！（グー、前進・攻撃・追撃、崩しに強い）／黄崩せ！（チョキ、フェイント・ガード崩し・掴み・スタン蓄積、防御に強い）／青守れ！（パー、ガード・間合い・反撃、攻撃に強い）の3命令だよ。三すくみはいまだ＞崩せ＞守れ＞いまだで、相性だけで勝敗は決まらないよ。命令は予約制で、押した瞬間に受け付けて少し後の共通の時点で反映されるよ。予約は1件まで、次の命令までは通常2.0秒で、シンクロ成功でSYNC1.4秒・PERFECT0.9秒に短縮されるよ。予約中の連打で判定のやり直しはできないよ。命令しなくてもMuseは自律で戦うし、必殺とサポート/キョウメイは下のボタンで自分で撃てるよ（相手CPUは自動）。自キャラの攻撃が伸び切る瞬間に合わせて押すとシンクロ判定で、±120msでSYNC（小強化）、±50msでPERFECT。シンクロ成功後はしばらく判定が休止になるよ。PERFECTの権利は1つだけ3秒有効で、いまだ＝次の攻撃が1.3倍の特殊強攻撃、守れ＝次の被弾を無効化するジャストガード（崩し・掴みに弱い）、崩せ＝次の崩しが強化されてガードを崩すよ。スキルは最大6枠の自由装備で、★技発動系／◇条件系（自動）／+バフ系（常時）。コマンド技は小さな要素で、技ごとに戦闘条件が1つあるよ（ロケット=間合いが遠い、バリア=相手が攻撃中、ビーム=間合いがとても遠い、魔法=相手がガード中、衝撃波=間合いが近い、雷撃=相手のスタン50以上、火炎=シンクロ成功から4秒以内、分身=相手が近い、煙幕=相手が近くで攻撃中、突進=間合いが中距離）。条件が揃うとリーチになり、指定された命令（技ごとにいまだ！（グー）／崩せ！（チョキ）／守れ！（パー）のどれか1つ）を1回打つと一度だけ発動するよ。発動後は条件をリセットし、条件が一度外れて再び揃うまで発動できないよ（最短間隔6秒もあるよ）。複数リーチでも命令1回で出るのは1技だけだよ。条件とリーチは必殺/サポートボタンの下の帯に小さく出て、発動中のスキルと今の命令状態は体力ゲージのすぐ下・左右（左=自分・右=相手）に小さく出るよ（体力ゲージ上は小さいマーク1つだけ）。命令は自分も相手もキャラの色で分かるよ。リーチ中は指定命令ボタンの色が少し濃くなって細い金枠が付くよ（強調は控えめで、ボタンの位置と大きさは変わらない）。コマンド技はゲームを止めずにカットイン帯で知らせるよ。条件系スキルが発動したらテキストボックスに出て、発動中のスキルと命令状態は自分の分も相手の分も体力ゲージのすぐ下・左右に小さく出て、命令状態は切れるまで一番上に表示され続けるよ。同じ命令の連続は2回目まで小強化、3回目以降は効果が落ちるよ。リーチ技をPERFECTで打つと強化版の技になるよ。スタンはゲージ100で1.8秒。相手スタン中にいまだ！（グー）を押すと専用追撃（1スタン1回）で、予約が遅れても権利は保持されるよ。レベルはLv.1〜100で、基礎ステータスはAIの自動割り振り（合計Lv.1で100・Lv.100で1000）で直接変更できないよ。こっちで割り振れるのは基礎への追加分だけで、権利は1レベルごとに+2（Lv.100で200まで）。割り振りにはショップ購入かローグライクのクリア報酬で入手する「ふりわけの種」も必要で、種1個＋権利1で好きな1項目へ+1できるよ（集中も可・振り直し不可）。テストメニュー（作戦画面の詳細→テスト設定／テストモード）では、ショップ購入・所持に関係なく全命令技をセット選択して試合で使えるよ（保存には影響しない）。セリフのボックスは常表示で、発言がない時は空の枠のまま残るよ。判定の仕様と失敗理由は試合メニューの「判定」で見られるよ。画面タップ／EnterキーでVS・カウント・決着を飛ばせるよ。Escで一時停止・再開。棄権は2回押すと確定し、ランク残り・疲労・戦績は変わらないよ。「動き」ボタンで画面の揺れ・閃光・点滅・スローを控えめにできるよ。</div></details>
+    <div class="foldbody">試合中の基本操作は赤いまだ！（グー、前進・攻撃・追撃、崩しに強い）／黄崩せ！（チョキ、フェイント・ガード崩し・掴み・スタン蓄積、防御に強い）／青守れ！（パー、ガード・間合い・反撃、攻撃に強い）の3命令だよ。三すくみはいまだ＞崩せ＞守れ＞いまだで、相性だけで勝敗は決まらないよ。命令は予約制で、押した瞬間に受け付けて少し後の共通の時点で反映されるよ。予約は1件まで、次の命令までは通常2.0秒で、シンクロ成功でSYNC1.4秒・PERFECT0.9秒に短縮されるよ。予約中の連打で判定のやり直しはできないよ。命令しなくてもMuseは自律で戦うし、必殺とサポート/キョウメイは下のボタンで自分で撃てるよ（相手CPUは自動）。自キャラの攻撃が伸び切る瞬間に合わせて押すとシンクロ判定で、±120msでSYNC（小強化）、±50msでPERFECT。シンクロ成功後はしばらく判定が休止になるよ。PERFECTの権利は1つだけ3秒有効で、いまだ＝次の攻撃が1.3倍の特殊強攻撃、守れ＝次の被弾を無効化するジャストガード（崩し・掴みに弱い）、崩せ＝次の崩しが強化されてガードを崩すよ。スキルは最大6枠の自由装備で、★技発動系／◇条件系（自動）／+バフ系（常時）。コマンド技は小さな要素で、技ごとに戦闘条件が1つあるよ（ロケット=間合いが遠い、バリア=相手が攻撃中、ビーム=間合いがとても遠い、魔法=相手がガード中、衝撃波=間合いが近い、雷撃=相手のスタン50以上、火炎=シンクロ成功から4秒以内、分身=相手が近い、煙幕=相手が近くで攻撃中、突進=間合いが中距離）。強いコマンド技（★強）は6つあって、特定のステータスが80を超えたキャラでないとそもそもリーチしないよ（満ち潮バリア=げんき80超え・HP75%以下→守れ！、月震掌=ちから80超え・間合いが近い→いまだ！、星読みメテオ=かしこさ80超え・相手が攻撃中→崩せ！、心月ミラー=こころ80超え・相手が近い→守れ！、疾風残月斬=すばやさ80超え・間合いが中距離→いまだ！、勇気の雷落とし=ゆうき80超え・相手のスタン30以上→崩せ！）。ステータスは基礎に育成・自由割り振り・武器補正を足した表示ステータスで判定するよ。未達でも装備はできるけど発動せず、装備画面と試合中の技帯に条件と今の値が出るよ。強い技のクールダウンは10秒で通常技の6秒より長いよ。条件が揃うとリーチになり、指定された命令（技ごとにいまだ！（グー）／崩せ！（チョキ）／守れ！（パー）のどれか1つ）を1回打つと一度だけ発動するよ。発動後は条件をリセットし、条件が一度外れて再び揃うまで発動できないよ（最短間隔6秒もあるよ）。複数リーチでも命令1回で出るのは1技だけだよ。条件とリーチは必殺/サポートボタンの下の帯に小さく出て、発動中のスキルと今の命令状態は体力ゲージのすぐ下・左右（左=自分・右=相手）に小さく出るよ（体力ゲージ上は小さいマーク1つだけ）。命令は自分も相手もキャラの色で分かるよ。リーチ中は指定命令ボタンの色が少し濃くなって細い金枠が付くよ（強調は控えめで、ボタンの位置と大きさは変わらない）。コマンド技はゲームを止めずにカットイン帯で知らせるよ。条件系スキルが発動したらテキストボックスに出て、発動中のスキルと命令状態は自分の分も相手の分も体力ゲージのすぐ下・左右に小さく出て、命令状態は切れるまで一番上に表示され続けるよ。同じ命令の連続は2回目まで小強化、3回目以降は効果が落ちるよ。リーチ技をPERFECTで打つと強化版の技になるよ。スタンはゲージ100で1.8秒。相手スタン中にいまだ！（グー）を押すと専用追撃（1スタン1回）で、予約が遅れても権利は保持されるよ。レベルはLv.1〜100で、基礎ステータスはAIの自動割り振り（合計Lv.1で100・Lv.100で1000）で直接変更できないよ。こっちで割り振れるのは基礎への追加分だけで、権利は1レベルごとに+2（Lv.100で200まで）。割り振りにはショップ購入かローグライクのクリア報酬で入手する「ふりわけの種」も必要で、種1個＋権利1で好きな1項目へ+1できるよ（集中も可・振り直し不可）。テストメニュー（作戦画面の詳細→テスト設定／テストモード）では、ショップ購入・所持に関係なく全命令技をセット選択して試合で使えるよ（保存には影響しない）。セリフのボックスは常表示で、発言がない時は空の枠のまま残るよ。判定の仕様と失敗理由は試合メニューの「判定」で見られるよ。画面タップ／EnterキーでVS・カウント・決着を飛ばせるよ。Escで一時停止・再開。棄権は2回押すと確定し、ランク残り・疲労・戦績は変わらないよ。「動き」ボタンで画面の揺れ・閃光・点滅・スローを控えめにできるよ。</div></details>
   </section>
 
   <!-- 結果 -->
@@ -960,15 +1154,16 @@ window.__earlyBattleBgm=null;
      実行する。単一HTMLへ書き出してインライン化されてもこの位置なら
      初期化がDOMより先に走らない(v138修正。headへ戻さないこと) -->
 <script>
-/* v276軽量化: story/minigame/p2pは入口で遅延読込する。
+/* v276軽量化: story/minigame/p2p/starは入口で遅延読込する。
    読込中は表示を出し、失敗したら再試行ボタンを出す(無反応にしない) */
 window.__lazyLoaded={}; window.__lazyPromises={};
 window.__loadLazy=function(name){
   if(window.__lazyLoaded[name]) return Promise.resolve();
   if(window.__lazyPromises[name]) return window.__lazyPromises[name];
-  var FILES={story:["assets/story-v305.css","assets/story-v305.js","ストーリー"],
-    minigame:["assets/minigame-v305.css","assets/minigame-v305.js","ミニゲーム"],
-    p2p:["assets/p2p-v305.css","assets/p2p-v305.js","友人対戦（P2P通信）"]};
+  var FILES={story:["assets/story-v328.css","assets/story-v328.js","ストーリー"],
+    minigame:["assets/minigame-v325.css","assets/minigame-v325.js","かんたんバトル"],
+    p2p:["assets/p2p-v325.css","assets/p2p-v325.js","友人対戦（P2P通信）"],
+    star:["assets/star-festival-v328.css","assets/star-festival-v328.js","星まつり杯"]};
   var f=FILES[name]; if(!f) return Promise.reject(new Error(name));
   var box=document.getElementById("lazy-loading");
   if(!box){ box=document.createElement("div"); box.id="lazy-loading";
@@ -1017,6 +1212,12 @@ document.addEventListener("click",function(e){
   if(id==="btn-title-menu"&&!window.__lazyLoaded.story){
     e.preventDefault(); e.stopPropagation();
     var m=document.getElementById("btn-title-start"); if(m)m.click(); return; }
+  if(id==="btn-star-festival"||id==="btn-menu-star"||id==="home277-star"){
+    e.preventDefault(); e.stopPropagation();
+    window.__loadLazy("star").then(function(){
+      if(window.StarFestival326)window.StarFestival326.open();
+    }).catch(function(){});
+    return; }
   var mod=/^(btn-story-(meet|challenge|restart)|btn-menu-(meet|challenge|restart))$/.test(id)
     ?"story":id==="btn-p2p-flag"?"p2p":null;
   if(!mod||window.__lazyLoaded[mod]) return;
@@ -1035,18 +1236,19 @@ try{
   }
 }catch(e){}
 </script>
-<script src="assets/game-core-v305.js"></script>
-<script src="assets/game-ui-v305.js"></script>
-<script src="assets/battle-v305.js"></script>
-<script src="assets/battle-ui-v305.js"></script>
-<script src="assets/janken-v305.js"></script>
-<script src="assets/story-skills-v305.js"></script>
-<script src="assets/tempo-v305.js"></script>
-<script src="assets/ui-v305.js"></script>
-<script src="assets/npc-v305.js"></script>
-<script src="assets/pikuta-v305.js"></script>
-<script src="assets/growth-v305.js"></script>
-<script src="assets/lazyload-v305.js"></script>
-<script src="assets/miniaudio-v305.js"></script>
+<script src="assets/game-core-v328.js"></script>
+<script src="assets/game-ui-v325.js"></script>
+<script src="assets/battle-v325.js"></script>
+<script src="assets/battle-ui-v325.js"></script>
+<script src="assets/janken-v325.js"></script>
+<script src="assets/story-skills-v325.js"></script>
+<script src="assets/tempo-v325.js"></script>
+<script src="assets/ui-v325.js"></script>
+<script src="assets/npc-v325.js"></script>
+<script src="assets/pikuta-v325.js"></script>
+<script src="assets/growth-v325.js"></script>
+<script src="assets/lazyload-v328.js"></script>
+<script src="assets/miniaudio-v325.js"></script>
+<script src="assets/chipaudio-v328.js"></script>
 </body>
 </html>
